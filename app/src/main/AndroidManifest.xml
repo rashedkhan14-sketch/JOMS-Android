@@ -1,150 +1,27 @@
-package com.jamunaupvc.joms;
 
-import android.app.Activity;
-import android.content.ContentValues;
-import android.content.Context;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
-import android.print.PrintManager;
-import android.view.View;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Toast;
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
+    <uses-permission android:name="android.permission.INTERNET" />
 
-public class MainActivity extends Activity {
-    private WebView webView;
+    <application
+        android:allowBackup="true"
+        android:label="JOMS"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="false">
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize">
 
-        webView = new WebView(this);
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
 
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
+        </activity>
 
-        webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                // Keep window.print() compatible with any older JOMS button or script.
-                view.evaluateJavascript(
-                    "window.print = function(){ AndroidPrint.print('JOMS-Print'); };",
-                    null
-                );
-            }
-        });
+    </application>
 
-        setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
-    }
-
-    private class PrintBridge {
-        @JavascriptInterface
-        public void print(String documentTitle) {
-            final String title = (documentTitle == null || documentTitle.trim().isEmpty())
-                ? "JOMS-Print" : documentTitle.trim();
-            runOnUiThread(() -> startPrint(title));
-        }
-
-        @JavascriptInterface
-        public void saveBackup(String json) {
-            runOnUiThread(() -> saveJsonBackup(json));
-        }
-    }
-
-    private void startPrint(String title) {
-        if (webView == null) return;
-
-        PrintManager printManager =
-            (PrintManager) getSystemService(Context.PRINT_SERVICE);
-        if (printManager == null) {
-            Toast.makeText(this, "প্রিন্ট সেবা পাওয়া যাচ্ছে না।", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        try {
-            PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(title);
-            PrintAttributes attributes = new PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                .setResolution(new PrintAttributes.Resolution(
-                    "joms_resolution", "JOMS Print", 300, 300))
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                .build();
-            printManager.print(title, adapter, attributes);
-        } catch (Exception e) {
-            Toast.makeText(this,
-                "প্রিন্ট চালু করা যায়নি: " + e.getMessage(),
-                Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void saveJsonBackup(String json) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Toast.makeText(this,
-                "এই ব্যাকআপ সুবিধার জন্য Android 10 বা তার পরের সংস্করণ প্রয়োজন।",
-                Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        Uri fileUri = null;
-        try {
-            String fileName = "JOMS-backup-" + System.currentTimeMillis() + ".json";
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-            values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
-            values.put(MediaStore.Downloads.RELATIVE_PATH,
-                Environment.DIRECTORY_DOWNLOADS + "/JOMS");
-
-            fileUri = getContentResolver().insert(
-                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (fileUri == null) throw new IllegalStateException("File could not be created");
-
-            try (OutputStream output = getContentResolver().openOutputStream(fileUri)) {
-                if (output == null) throw new IllegalStateException("Output stream unavailable");
-                output.write(json.getBytes(StandardCharsets.UTF_8));
-                output.flush();
-            }
-
-            Toast.makeText(this,
-                "JSON ব্যাকআপ Downloads/JOMS ফোল্ডারে সংরক্ষণ হয়েছে।",
-                Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            if (fileUri != null) {
-                try { getContentResolver().delete(fileUri, null, null); }
-                catch (Exception ignored) { }
-            }
-            Toast.makeText(this,
-                "ব্যাকআপ সংরক্ষণ করা যায়নি: " + e.getMessage(),
-                Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
-}
+</manifest>
