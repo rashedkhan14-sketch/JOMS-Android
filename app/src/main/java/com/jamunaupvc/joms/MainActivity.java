@@ -34,22 +34,7 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
 
-        webView.setWebChromeClient(new WebChromeClient());
-
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-
-                view.evaluateJavascript(
-                    "window.print = function() { AndroidPrint.print(); };",
-                    null
-                );
-            }
-        });
-
-        setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.setWebChromeClient(ne
     }
 
     private class PrintBridge {
