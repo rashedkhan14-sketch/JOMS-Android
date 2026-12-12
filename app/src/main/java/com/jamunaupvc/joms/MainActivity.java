@@ -1,18 +1,14 @@
-
 package com.jamunaupvc.joms;
 
 import android.app.Activity;
-import android.content.Context;
 import android.os.Bundle;
-import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
-import android.print.PrintManager;
-import android.view.View;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.content.Context;
 
 public class MainActivity extends Activity {
 
@@ -23,67 +19,61 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        setContentView(webView);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
 
-        webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
+        webView.setWebViewClient(new WebViewClient());
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.addJavascriptInterface(
+            new AndroidPrintBridge(this, webView),
+            "AndroidPrint"
+        );
 
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                view.evaluateJavascript(
-                    "window.print = function(){ AndroidPrint.print(); };",
-                    null
-                );
-            }
-        });
-
-        setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    private class PrintBridge {
+    public class AndroidPrintBridge {
+
+        private final Activity activity;
+        private final WebView printWebView;
+
+        AndroidPrintBridge(Activity activity, WebView webView) {
+            this.activity = activity;
+            this.printWebView = webView;
+        }
+
         @JavascriptInterface
-        public void print() {
-            runOnUiThread(() -> {
-                if (webView == null) return;
+        public void print(String title) {
+            activity.runOnUiThread(() -> {
+                try {
+                    PrintManager printManager =
+                        (PrintManager) activity.getSystemService(
+                            Context.PRINT_SERVICE
+                        );
 
-                PrintManager printManager =
-                    (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    String jobName = (title == null || title.trim().isEmpty())
+                        ? "JOMS-Print"
+                        : title;
 
-                if (printManager == null) return;
+                    PrintAttributes attributes =
+                        new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .build();
 
-                PrintDocumentAdapter adapter =
-                    webView.createPrintDocumentAdapter("JOMS-Invoice");
+                    printManager.print(
+                        jobName,
+                        printWebView.createPrintDocumentAdapter(jobName),
+                        attributes
+                    );
 
-                PrintAttributes attributes =
-                    new PrintAttributes.Builder()
-                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                        .setResolution(
-                            new PrintAttributes.Resolution(
-                                "joms_resolution",
-                                "JOMS Print",
-                                300,
-                                300
-                            )
-                        )
-                        .build();
-
-                printManager.print(
-                    "JOMS Invoice",
-                    adapter,
-                    attributes
-                );
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             });
         }
     }
