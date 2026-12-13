@@ -2,13 +2,14 @@ package com.jamunaupvc.joms;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
-import android.print.PrintManager;
-import android.print.PrintAttributes;
-import android.content.Context;
+import android.view.View;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -29,53 +30,44 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient());
 
-        webView.addJavascriptInterface(
-            new AndroidPrintBridge(this, webView),
-            "AndroidPrint"
-        );
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void printPage(String title) {
+                runOnUiThread(() -> createPrintJob(title));
+            }
+        }, "Android");
 
         webView.loadUrl("file:///android_asset/index.html");
     }
 
-    public class AndroidPrintBridge {
+    private void createPrintJob(String title) {
+        PrintManager printManager =
+                (PrintManager) getSystemService(PRINT_SERVICE);
 
-        private final Activity activity;
-        private final WebView printWebView;
-
-        AndroidPrintBridge(Activity activity, WebView webView) {
-            this.activity = activity;
-            this.printWebView = webView;
+        if (printManager == null) {
+            Toast.makeText(this, "Print service unavailable",
+                    Toast.LENGTH_LONG).show();
+            return;
         }
 
-        @JavascriptInterface
-        public void print(String title) {
-            activity.runOnUiThread(() -> {
-                try {
-                    PrintManager printManager =
-                        (PrintManager) activity.getSystemService(
-                            Context.PRINT_SERVICE
-                        );
+        String jobName = (title == null || title.trim().isEmpty())
+                ? "JOMS Document" : title;
 
-                    String jobName = (title == null || title.trim().isEmpty())
-                        ? "JOMS-Print"
-                        : title;
+        android.print.PrintDocumentAdapter adapter =
+                webView.createPrintDocumentAdapter(jobName);
 
-                    PrintAttributes attributes =
-                        new PrintAttributes.Builder()
-                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                            .build();
+        PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                .setResolution(new PrintAttributes.Resolution(
+                        "joms",
+                        "JOMS Resolution",
+                        300,
+                        300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
 
-                    printManager.print(
-                        jobName,
-                        printWebView.createPrintDocumentAdapter(jobName),
-                        attributes
-                    );
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            });
-        }
+        printManager.print(jobName, adapter, attributes);
     }
 
     @Override
