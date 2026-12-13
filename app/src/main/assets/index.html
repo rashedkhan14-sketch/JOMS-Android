@@ -1,99 +1,254 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JOMS Day 101 — Jamuna UPVC Order Management Demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOMS — Jamuna UPVC Order Management</title>
 <style>
-:root{--navy:#12304a;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--ink:#1c2936;--muted:#64748b;--green:#13795b;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#102b42,#1769aa);color:white;padding:18px 16px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;font-size:13px;opacity:.9}
-.brandrow{display:flex;align-items:center;gap:14px}.brandrow img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}.invoice-logo{max-width:110px;max-height:75px;object-fit:contain;display:block;margin:0 auto 8px}.wrap{max-width:1180px;margin:auto;padding:14px}.notice{background:#fff7df;border:1px solid #f0d98e;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px}
-.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:9px;padding:10px 13px;color:var(--navy);font-weight:650}.nav button.active{background:var(--navy);color:white}
-.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #16324b08}.panel h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:#435468;font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:inherit;background:#fff;min-width:0}.field textarea{min-height:75px}.wide{grid-column:1/-1}.btn{border:0;background:var(--blue);color:white;border-radius:8px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;margin:4px 4px 0 0}.btn.secondary{background:#e8eef5;color:var(--navy)}.btn.danger{background:#b42318}.btn.green{background:var(--green)}.actions{margin-top:12px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f8fafc;border:1px solid var(--line);padding:13px;border-radius:10px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:21px;display:block;margin-top:5px}.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:9px 10px;border-bottom:1px solid #e7edf3;text-align:left;font-size:13px}th{background:#f7f9fc;color:#425466}td input{width:100%;min-width:70px;padding:7px;border:1px solid var(--line);border-radius:6px}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.sigbox{border:1px dashed #8ba0b6;border-radius:9px;padding:10px;background:#fbfdff}.sigbox canvas{width:100%;height:120px;display:block;touch-action:none;background:white;border:1px solid #dbe3ec;border-radius:6px}.signature-preview{font-family:cursive;font-size:25px;color:#163d66;border-bottom:1px solid #64748b;display:inline-block;min-width:180px;padding:6px 10px}.invoice{max-width:850px;margin:10px auto;padding:24px;border:1px solid #d5dce5;background:white}.invoice h2{text-align:center;margin:0}.invoice .co{text-align:center;line-height:1.6}.invoice table{min-width:0}.invoice .sigrow{display:flex;justify-content:space-between;gap:30px;margin-top:45px}.invoice .sigrow>div{width:45%;border-top:1px solid #334155;padding-top:8px;text-align:center}.badge{display:inline-block;background:#e7f5ed;color:#146c43;border-radius:20px;padding:3px 8px;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:760px){.grid,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.two{grid-template-columns:1fr}.wrap{padding:10px}.panel{padding:12px}.invoice{padding:12px}.invoice .sigrow{margin-top:28px}}
-@media(max-width:430px){.grid,.cards{grid-template-columns:1fr 1fr}.stat strong{font-size:17px}}
-@media print{body{background:white}.no-print,header,.nav,.notice,footer{display:none!important}.wrap{max-width:none;padding:0}.panel:not(.printable){display:none!important}.printable{border:0;box-shadow:none}.invoice{border:0;margin:0;max-width:none}.invoice table{width:100%}}
-</style></head>
+:root{--navy:#12304a;--blue:#1769aa;--bg:#f3f6fa;--white:#fff;--line:#dce4ed;--ink:#172b3a;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{background:var(--navy);color:#fff;padding:16px}
+header h2{margin:0;font-size:20px}header p{margin:5px 0 0;font-size:12px}
+nav{display:flex;gap:6px;overflow-x:auto;background:#fff;padding:9px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:7px;padding:10px 13px;background:#e8eef5;color:var(--navy);font-weight:bold}
+nav button.active{background:var(--blue);color:#fff}
+main{padding:13px;max-width:1000px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:13px}
+h3{margin:0 0 13px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font-size:15px;background:#fff}
+textarea{min-height:65px}
+button{cursor:pointer}.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:bold;margin:5px 3px 5px 0}
+.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.gray{background:#64748b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#fff;padding:15px;border-radius:9px;border:1px solid var(--line)}
+.stat strong{display:block;font-size:21px;color:var(--blue);margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#edf3f8}.tablewrap{overflow-x:auto}.small{font-size:12px;color:#64748b}
+.line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(75px,1fr) minmax(85px,1fr) auto;gap:6px;margin:8px 0;align-items:center}
+.invoice{background:#fff;padding:18px;border:1px solid #ddd}
+.invoice h2,.invoice p{text-align:center}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.line{grid-template-columns:1fr 1fr}.line select{grid-column:1/-1}.line button{grid-column:1/-1}}
+/* Print only the selected report or invoice */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important;color:#000!important}
+  header,nav,main>.page:not(.print-target),.no-print{display:none!important}
+  main{padding:0!important;margin:0!important;max-width:none!important}
+  .page.print-target{display:block!important}
+  .page.print-target .card{border:0!important;box-shadow:none!important;padding:0!important}
+  .invoice{border:0!important;padding:0!important}
+  table{font-size:11px}
+  th,td{border:1px solid #777!important}
+}
+</style>
+</head>
 <body>
-<header><div class="wrap brandrow"><img id="homeLogo" class="hidden" alt="Company logo"><div><h1>JOMS — Jamuna UPVC Order Management</h1><p>Jamuna UPVC pipe and fittings limited · Mogarkhal,bypass,gazipur.</p></div></div></header>
-<div class="wrap">
-<div id="saveNotice" class="notice"><b>ডেটা সংরক্ষণ:</b> এই ব্রাউজারের Local Storage-এ সংরক্ষিত হবে। গুরুত্বপূর্ণ কাজের পরে JSON ব্যাকআপ ডাউনলোড করুন।<br><b>ডেমো নোট:</b> এই সংস্করণে তথ্য এই ব্রাউজারের Local Storage-এ থাকে। ফোন/ব্রাউজারের ডেটা মুছে গেলে তথ্য হারাতে পারে—নিয়মিত ব্যাকআপ JSON ডাউনলোড করুন। এটি এখনো অনলাইন সার্ভার বা বহু-ডিভাইস সিঙ্ক নয়।</div>
-<div class="nav no-print" id="nav"></div>
-<section id="dashboard" class="view">
- <div class="cards" id="stats"></div>
- <div class="panel"><h2>দ্রুত কাজ</h2><button class="btn" onclick="show('orders')">নতুন অর্ডার</button><button class="btn secondary" onclick="show('products')">পণ্য যোগ করুন</button><button class="btn secondary" onclick="show('dealers')">ডিলার যোগ করুন</button><button class="btn secondary" onclick="show('backup')">ব্যাকআপ / রিস্টোর</button></div>
- <div class="panel"><h2>সাম্প্রতিক অর্ডার</h2><div id="recent"></div></div>
+<header>
+  <h2>JOMS — Jamuna UPVC Order Management</h2>
+  <p id="companyHeader">Jamuna UPVC pipe and fittings limited</p>
+  <p id="addressHeader">Mogarkhal,bypass,gazipur.</p>
+</header>
+<nav class="no-print">
+  <button class="active" onclick="showPage('home',this)">হোম</button>
+  <button onclick="showPage('products',this)">পণ্য</button>
+  <button onclick="showPage('dealers',this)">ডিলার</button>
+  <button onclick="showPage('orders',this)">অর্ডার</button>
+  <button onclick="showPage('ledger',this)">লেনদেন</button>
+  <button onclick="showPage('reports',this)">রিপোর্ট</button>
+  <button onclick="showPage('settings',this)">সেটিংস</button>
+  <button onclick="showPage('backup',this)">ব্যাকআপ</button>
+</nav>
+<main>
+<section id="home" class="page active">
+  <div class="card"><h3>JOMS Dashboard</h3><div class="grid">
+    <div class="stat">মোট পণ্য<strong id="sProducts">0</strong></div>
+    <div class="stat">মোট ডিলার<strong id="sDealers">0</strong></div>
+    <div class="stat">মোট অর্ডার<strong id="sOrders">0</strong></div>
+    <div class="stat">মোট বকেয়া<strong id="sDue">৳0</strong></div>
+  </div></div>
+  <div class="card"><h3>কোম্পানির তথ্য</h3><p><b id="homeCompany"></b></p><p id="homeAddress"></p></div>
 </section>
-<section id="products" class="view hidden">
- <div class="panel"><h2>Product Master / পণ্য ব্যবস্থাপনা</h2><input type="hidden" id="pEdit"><div class="grid">
- <div class="field"><label>Item Code / পণ্য কোড *</label><input id="pCode" placeholder="যেমন: JUPVC-001"></div><div class="field"><label>Product Name / পণ্যের নাম *</label><input id="pName"></div><div class="field"><label>Size / Specification</label><input id="pSize" placeholder="যেমন: ½ inch"></div><div class="field"><label>Unit / একক</label><select id="pUnit"><option>পিস</option><option>ফুট</option><option>মিটার</option><option>লিটার</option><option>সেট</option><option>বক্স</option><option>কেজি</option></select></div>
- <div class="field"><label>Price / মূল্য (৳) *</label><input id="pPrice" type="number" min="0"></div><div class="field"><label>Status</label><select id="pStatus"><option>সক্রিয়</option><option>নিষ্ক্রিয়</option></select></div></div>
- <div class="actions"><button class="btn" onclick="saveProduct()">পণ্য সংরক্ষণ</button><button class="btn secondary" onclick="clearProduct()">ফর্ম পরিষ্কার</button></div></div>
- <div class="panel"><h2>পণ্যের তালিকা</h2><div class="field"><label>কোড বা নাম দিয়ে খুঁজুন</label><input id="pSearch" oninput="renderProducts()" placeholder="Search item code / name"></div><div id="productTable"></div></div>
-</section>
-<section id="dealers" class="view hidden">
- <div class="panel"><h2>Dealer Master / ডিলার ব্যবস্থাপনা</h2><input type="hidden" id="dEdit"><div class="grid"><div class="field"><label>ডিলার কোড</label><input id="dCode" placeholder="D-001"></div><div class="field"><label>ডিলারের নাম *</label><input id="dName"></div><div class="field"><label>মোবাইল</label><input id="dPhone" inputmode="tel"></div><div class="field"><label>ঠিকানা</label><input id="dAddress"></div></div><div class="actions"><button class="btn" onclick="saveDealer()">ডিলার সংরক্ষণ</button><button class="btn secondary" onclick="clearDealer()">ফর্ম পরিষ্কার</button></div></div>
- <div class="panel"><h2>ডিলার তালিকা</h2><div id="dealerTable"></div></div>
-</section>
-<section id="orders" class="view hidden">
- <div class="panel"><h2>নতুন অর্ডার / Invoice</h2><div class="grid"><div class="field"><label>Order / Invoice No.</label><input id="oNo" readonly></div><div class="field"><label>তারিখ</label><input id="oDate" type="date"></div><div class="field"><label>ডিলার *</label><select id="oDealer"></select></div><div class="field"><label>সাধারণ কমিশন (%)</label><input id="oComm" type="number" min="0" step=".01" value="0"></div><div class="field"><label>ভাষা</label><select id="oLang"><option value="bn">বাংলা</option><option value="en">English</option><option value="both">বাংলা + English</option></select></div><div class="field"><label>অর্ডারের অবস্থা</label><select id="oStatus"><option>খসড়া</option><option>নিশ্চিত</option></select></div></div>
- <div class="tablewrap"><table id="orderLines"><thead><tr><th>পণ্য কোড / নাম</th><th>পরিমাণ</th><th>একক মূল্য (৳)</th><th>মোট (৳)</th><th>পণ্য কমিশন (%)</th><th></th></tr></thead><tbody id="lineBody"></tbody></table></div><button class="btn secondary" onclick="addLine()">+ পণ্য যোগ</button>
- <div class="grid two" style="margin-top:12px"><div class="field"><label>নোট</label><textarea id="oNote" placeholder="অর্ডার সম্পর্কিত নোট"></textarea></div><div><p>মোট: <b id="oTotal">৳ 0.00</b></p><p>মোট কমিশন (কনফার্মের পর): <b id="oCommission">৳ 0.00</b></p><p>কমিশন বাদে পরিশোধযোগ্য: <b id="oDue">৳ 0.00</b></p></div></div>
- <div class="actions"><button class="btn green" onclick="confirmOrder()">অর্ডার নিশ্চিত ও সংরক্ষণ</button><button class="btn secondary" onclick="saveDraft()">খসড়া সংরক্ষণ</button><button class="btn secondary" onclick="newOrder()">নতুন ফর্ম</button></div></div>
- <div class="panel"><h2>অর্ডার তালিকা</h2><div id="orderTable"></div></div>
-</section>
-<section id="ledger" class="view hidden"><div class="panel"><h2>Dealer Ledger / পাওনা ও পেমেন্ট</h2><div class="grid"><div class="field"><label>ডিলার</label><select id="payDealer"></select></div><div class="field"><label>পেমেন্ট (৳)</label><input id="payAmount" type="number" min="0"></div><div class="field"><label>তারিখ</label><input id="payDate" type="date"></div><div class="field"><label>রেফারেন্স / নোট</label><input id="payNote"></div></div><button class="btn green" onclick="addPayment()">পেমেন্ট সংরক্ষণ</button><div id="ledgerContent"></div></div></section>
-<section id="reports" class="view hidden"><div class="panel printable"><h2>Reports / রিপোর্ট</h2><div class="cards" id="reportStats"></div><div class="grid two" style="margin-top:12px"><div class="field"><label>রিপোর্টের ধরন</label><select id="reportType" onchange="renderReports()"><option value="sales">বিক্রয় / Sales</option><option value="commission">কমিশন / Commission</option><option value="due">ডিলারভিত্তিক পাওনা / Due</option></select></div><div class="field"><label>তারিখ থেকে</label><input type="date" id="rFrom" onchange="renderReports()"></div><div class="field"><label>তারিখ পর্যন্ত</label><input type="date" id="rTo" onchange="renderReports()"></div></div><div id="reportTable"></div><button class="btn secondary no-print" onclick="jomsPrint('JOMS-Report')">রিপোর্ট প্রিন্ট / PDF</button></div></section>
-<section id="settings" class="view hidden"><div class="panel"><h2>Company & Signature Settings</h2><div class="grid two"><div class="field"><label>কোম্পানির নাম</label><input id="sCompany" value="Jamuna UPVC pipe and fittings limited"></div><div class="field"><label>ঠিকানা</label><input id="sAddress" value="Mogarkhal,bypass,gazipur."></div><div class="field"><label>স্বাক্ষরকারীর নাম / Designation</label><input id="sSigner" placeholder="অনুমোদিত স্বাক্ষরকারীর নাম"></div><div class="field"><label>সাধারণ কমিশন (%)</label><input id="sCommission" type="number" min="0" step=".01" value="0"></div><div class="field wide"><label>কোম্পানির লোগো (PNG/JPG)</label><input id="sLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="logoPreview"></div><button class="btn secondary" onclick="saveLogo()">লোগো সংরক্ষণ</button><button class="btn secondary" onclick="removeLogo()">লোগো সরান</button></div></div><h3>স্থায়ী স্বাক্ষর / Signature</h3><p class="muted">আঙুল বা মাউস দিয়ে নিচের ঘরে স্বাক্ষর আঁকুন। সংরক্ষণ করলে নতুন ইনভয়েসে ব্যবহার হবে।</p><div class="sigbox"><canvas id="sigCanvas" width="900" height="240"></canvas><button class="btn secondary" onclick="clearSignature()">স্বাক্ষর মুছুন</button><button class="btn" onclick="saveSignature()">স্বাক্ষর সংরক্ষণ</button><div id="sigStatus" class="muted"></div></div><button class="btn green" onclick="saveSettings()">সেটিংস সংরক্ষণ</button></div></section>
-<section id="backup" class="view hidden"><div class="panel"><h2>Data Backup / Restore</h2><p>ব্যাকআপ ফাইলে পণ্য, ডিলার, অর্ডার, পেমেন্ট, সেটিংস ও স্বাক্ষরের তথ্য থাকবে। নিরাপদ স্থানে ফাইলটি রাখুন।</p><button class="btn green" onclick="backupData()">ব্যাকআপ ডাউনলোড (JSON)</button><div class="field" style="margin-top:14px"><label>ব্যাকআপ JSON ফাইল থেকে রিস্টোর</label><input type="file" id="restoreFile" accept=".json,application/json"></div><button class="btn" onclick="restoreData()">ব্যাকআপ রিস্টোর</button><button class="btn danger" onclick="resetDemo()">সব ডেমো ডেটা মুছুন</button><p class="muted">রিস্টোর করলে বর্তমান ডেটা প্রতিস্থাপিত হবে। আগে ব্যাকআপ নিন।</p></div></section>
-<section id="invoiceView" class="view hidden"><div class="panel printable"><div id="invoicePaper"></div><button class="btn no-print" onclick="jomsPrint('JOMS-Invoice')">ইনভয়েস প্রিন্ট / PDF</button><button class="btn secondary no-print" onclick="show('orders')">অর্ডারে ফিরুন</button></div></section>
-<footer>JOMS Day 101 Demo · পরীক্ষামূলক সংস্করণ · নিরাপদ ব্যাকআপ নিয়মিত নিন</footer>
-</div>
-<script>
-const KEY='joms_demo_v1';
-// Android WebView print bridge; browser fallback is retained for testing outside the APK.
-function jomsPrint(title){
-  try{
-    if(window.AndroidPrint && typeof AndroidPrint.print==='function'){
-      AndroidPrint.print(String(title||'JOMS-Print'));
-    }else{
-      window.print();
-    }
-  }catch(e){
-    alert('প্রিন্ট চালু করা যায়নি। অ্যাপটি বন্ধ করে আবার খুলুন।');
-  }
-}
 
-const today=()=>new Date().toISOString().slice(0,10);
-let db={products:[],dealers:[],orders:[],payments:[],settings:{company:'Jamuna UPVC pipe and fittings limited',address:'Mogarkhal,bypass,gazipur.',signer:'',commission:0,signature:'',logo:''}};
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x,settings:{...db.settings,...x.settings}}}catch(e){}}
-function persist(){
-  try{
-    localStorage.setItem(KEY,JSON.stringify(db));
-    const n=document.getElementById('saveNotice');
-    if(n)n.innerHTML='<b>ডেটা সংরক্ষণ:</b> সর্বশেষ পরিবর্তন এই ব্রাউজারের Local Storage-এ সংরক্ষিত হয়েছে। নিয়মিত JSON ব্যাকআপ রাখুন।<br><b>ডেমো নোট:</b> এই সংস্করণ অনলাইন সার্ভার বা বহু-ডিভাইস সিঙ্ক নয়। একই ডাউনলোড করা HTML ফাইল একই Chrome ব্রাউজারে খুলুন; ফাইল পুনরায় ডাউনলোড/অন্য ব্রাউজার ব্যবহার করলে আগের ডেটা নাও দেখা যেতে পারে।';
-    renderAll();
-  }catch(e){
-    const n=document.getElementById('saveNotice');
-    if(n)n.innerHTML='<b>সতর্কতা:</b> ব্রাউজারের স্টোরেজে সংরক্ষণ করা যায়নি। লোগো/স্বাক্ষরের ছবি ছোট করুন বা অবিলম্বে JSON ব্যাকআপ নিন।';
-    alert('ডেটা সংরক্ষণে সমস্যা হয়েছে। ব্রাউজারের স্টোরেজ পূর্ণ বা বন্ধ থাকতে পারে। ব্যাকআপ নেওয়ার চেষ্টা করুন।');
-  }
+<section id="products" class="page">
+  <div class="card"><h3>নতুন পণ্য যোগ করুন</h3>
+    <label>Item Code</label><input id="pCode" placeholder="পণ্যের কোড">
+    <label>Product Name</label><input id="pName" placeholder="পণ্যের নাম">
+    <label>Size / Specification</label><input id="pSize" placeholder="সাইজ / স্পেসিফিকেশন">
+    <label>Unit</label><select id="pUnit"><option>পিস</option><option>লিটার</option><option>মিটার</option><option>কেজি</option><option>প্যাকেট</option></select>
+    <label>Price</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="দাম">
+    <label>Status</label><select id="pStatus"><option>সক্রিয়</option><option>নিষ্ক্রিয়</option></select>
+    <button class="btn green" onclick="addProduct()">পণ্য সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>পণ্যের তালিকা</h3><input id="productSearch" placeholder="কোড বা নাম দিয়ে খুঁজুন" oninput="renderProducts()">
+    <div class="tablewrap"><table><thead><tr><th>কোড</th><th>নাম</th><th>সাইজ</th><th>ইউনিট</th><th>দাম</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="productRows"></tbody></table></div>
+  </div>
+</section>
+
+<section id="dealers" class="page">
+  <div class="card"><h3>নতুন ডিলার যোগ করুন</h3>
+    <label>ডিলারের নাম</label><input id="dName">
+    <label>মোবাইল নম্বর</label><input id="dPhone" type="tel">
+    <label>ঠিকানা</label><textarea id="dAddress"></textarea>
+    <button class="btn green" onclick="addDealer()">ডিলার সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>ডিলারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody id="dealerRows"></tbody></table></div></div>
+</section>
+
+<section id="orders" class="page">
+  <div class="card"><h3>নতুন অর্ডার তৈরি করুন</h3>
+    <label>অর্ডার নম্বর</label><input id="oNumber" readonly>
+    <label>তারিখ</label><input id="oDate" type="date">
+    <label>ডিলার নির্বাচন</label><select id="oDealer"></select>
+    <h3 style="margin-top:18px">অর্ডারের পণ্য</h3><div id="orderLines"></div>
+    <button class="btn gray" onclick="addLine()">+ পণ্য যোগ করুন</button>
+    <label>মোট টাকা</label><input id="oTotal" readonly value="0.00">
+    <label>কমিশন (%)</label><input id="oCommission" type="number" min="0" max="100" value="0" oninput="calculateOrder()">
+    <label>কমিশনের টাকা</label><input id="oCommissionAmount" readonly value="0.00">
+    <label>কমিশন বাদে চূড়ান্ত টাকা</label><input id="oFinal" readonly value="0.00">
+    <label>জমা টাকা</label><input id="oPaid" type="number" min="0" step="0.01" value="0" oninput="calculateOrder()">
+    <label>নোট</label><textarea id="oNote"></textarea>
+    <button class="btn green" onclick="saveOrder()">অর্ডার নিশ্চিত করুন</button>
+  </div>
+  <div class="card"><h3>অর্ডারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নম্বর</th><th>তারিখ</th><th>ডিলার</th><th>মোট</th><th>কমিশন</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
+</section>
+
+<section id="ledger" class="page">
+  <div class="card"><h3>ডিলারের টাকা জমা</h3>
+    <label>ডিলার</label><select id="payDealer"></select>
+    <label>তারিখ</label><input id="payDate" type="date">
+    <label>জমার পরিমাণ</label><input id="payAmount" type="number" min="0.01" step="0.01">
+    <label>বিবরণ</label><input id="payNote">
+    <button class="btn green" onclick="addPayment()">জমা সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>ডিলার লেজার</h3><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>ডিলার</th><th>ধরন</th><th>টাকা</th><th>বিবরণ</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+  <div class="card" id="reportContent"><h3>JOMS — বিক্রয় ও আদায় রিপোর্ট</h3>
+    <p>কোম্পানি: <b id="rCompany"></b></p><p>তারিখ: <b id="rDate"></b></p><hr>
+    <p>মোট অর্ডার: <b id="rOrders">0</b></p>
+    <p>মোট বিক্রয়: <b id="rSales">৳0</b></p>
+    <p>মোট কমিশন: <b id="rCommission">৳0</b></p>
+    <p>অর্ডারে জমা: <b id="rOrderPaid">৳0</b></p>
+    <p>পরবর্তী জমা: <b id="rPayments">৳0</b></p>
+    <p>মোট আদায়: <b id="rPaid">৳0</b></p>
+    <p>মোট বকেয়া: <b id="rDue">৳0</b></p>
+    <div class="no-print"><button class="btn" onclick="printPage('reports','JOMS-Report')">রিপোর্ট প্রিন্ট / PDF</button></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="card"><h3>কোম্পানির তথ্য পরিবর্তন</h3>
+    <label>কোম্পানির নাম</label><input id="setCompany">
+    <label>ঠিকানা</label><textarea id="setAddress"></textarea>
+    <label>অনুমোদিত স্বাক্ষরকারীর নাম</label><input id="setSigner">
+    <button class="btn green" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+  </div>
+</section>
+
+<section id="backup" class="page">
+  <div class="card"><h3>ডেটা ব্যাকআপ</h3><p>আপনার তথ্য JSON ফাইলে সংরক্ষণ করুন।</p><button class="btn green" onclick="backupData()">ব্যাকআপ ডাউনলোড</button></div>
+  <div class="card"><h3>ব্যাকআপ রিস্টোর</h3><p>আগে সংরক্ষণ করা JSON ফাইল নির্বাচন করুন।</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn" onclick="restoreData()">ডেটা রিস্টোর</button></div>
+  <div class="card"><h3>সতর্কতা</h3><p>অ্যাপের ডেটা মুছে গেলে তথ্য হারাতে পারেন। নিয়মিত ব্যাকআপ রাখুন।</p></div>
+</section>
+
+<section id="invoice" class="page">
+  <div class="card invoice" id="invoiceContent"></div>
+  <div class="no-print"><button class="btn" onclick="printPage('invoice','JOMS-Invoice')">ইনভয়েস প্রিন্ট / PDF</button><button class="btn gray" onclick="showPage('orders')">ফিরে যান</button></div>
+</section>
+</main>
+
+<script>
+'use strict';
+const KEY='joms_demo_v1';
+const defaultDB={products:[],dealers:[],orders:[],payments:[],settings:{company:'Jamuna UPVC pipe and fittings limited',address:'Mogarkhal,bypass,gazipur.',signer:''}};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){db={};}
+db.products=Array.isArray(db.products)?db.products:[];
+db.dealers=Array.isArray(db.dealers)?db.dealers:[];
+db.orders=Array.isArray(db.orders)?db.orders:[];
+db.payments=Array.isArray(db.payments)?db.payments:[];
+db.settings={...defaultDB.settings,...(db.settings||{})};
+
+function $(id){return document.getElementById(id);}
+function money(n){return '৳ '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));}
+function save(){persist();refresh();}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','print-target'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');refresh();}
+function newOrderNumber(){return 'JOMS-'+String(db.orders.length+1).padStart(5,'0');}
+
+function addProduct(){
+ const code=$('pCode').value.trim(),name=$('pName').value.trim(),raw=$('pPrice').value,price=Number(raw);
+ if(!code||!name||raw.trim()===''||!Number.isFinite(price)||price<0){alert('কোড, নাম ও সঠিক দাম দিন');return;}
+ if(db.products.some(p=>String(p.code).toLowerCase()===code.toLowerCase())){alert('এই Item Code আগে থেকেই আছে');return;}
+ db.products.push({id:Date.now().toString(),code,name,size:$('pSize').value.trim(),unit:$('pUnit').value,price,status:$('pStatus').value});
+ ['pCode','pName','pSize','pPrice'].forEach(id=>$(id).value='');save();alert('পণ্য সংরক্ষণ হয়েছে');
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(n){return '৳ '+Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
-const pages=[['dashboard','ড্যাশবোর্ড'],['products','পণ্য'],['dealers','ডিলার'],['orders','অর্ডার / ইনভয়েস'],['ledger','পাওনা / পেমেন্ট'],['reports','রিপোর্ট'],['settings','সেটিংস / স্বাক্ষর'],['backup','ব্যাকআপ']];
-function buildNav(){document.getElementById('nav').innerHTML=pages.map(([id,t])=>`<button data-page="${id}" onclick="show('${id}')">${t}</button>`).join('')}
-function show(id){document.querySelectorAll('.view').forEach(e=>e.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='invoiceView'){}renderAll();window.scrollTo(0,0)}
-function clearProduct(){['pEdit','pCode','pName','pSize','pPrice'].forEach(x=>document.getElementById(x).value='');document.getElementById('pStatus').value='সক্রিয়';document.getElementById('pUnit').value='পিস'}
-function saveProduct(){let code=pCode.value.trim(),name=pName.value.trim();if(!code||!name||pPrice.value===''){alert('পণ্য কোড, নাম ও মূল্য দিন।');return}let edit=pEdit.value; if(db.products.some(p=>p.code.toLowerCase()===code.toLowerCase()&&p.id!==edit)){alert('এই Item Code আগে ব্যবহার হয়েছে।');return}let p={id:edit||crypto.randomUUID(),code,name,size:pSize.value,unit:pUnit.value,price:+pPrice.value,status:pStatus.value};if(edit)db.products=db.products.map(x=>x.id===edit?p:x);else db.products.push(p);clearProduct();persist()}
-function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;pEdit.value=p.id;pCode.value=p.code;pName.value=p.name;pSize.value=p.size;pUnit.value=p.unit;pPrice.value=p.price;pStatus.value=p.status;show('products')}
-function delProduct(id){if(confirm('পণ্যটি মুছবেন?')){db.products=db.products.filter(p=>p.id!==id);persist()}}
-function renderProducts(){let q=(document.getElementById('pSearch')?.value||'').toLowerCase();let a=db.products.filter(p=>(p.code+' '+p.name).toLowerCase().includes(q));productTable.innerHTML=a.length?`<div class="tablewrap"><table><thead><tr><th>কোড</th><th>পণ্যের নাম</th><th>সাইজ</th><th>একক</th><th>মূল্য</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody>${a.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.size)}</td><td>${esc(p.unit)}</td><td>${money(p.price)}</td><td>${esc(p.status)}</td><td><button class="btn secondary" onclick="editProduct('${p.id}')">এডিট</button><button class="btn danger" onclick="delProduct('${p.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">এখনো কোনো পণ্য নেই।</p>'}
-function clearDealer(){['dEdit','dCode','dName','dPhone','dAddress'].forEach(x=>document.getElementById(x).value='')}
-function saveDealer(){if(!dName.value.trim()){alert('ডিলারের নাম দিন।');return}let id=dEdit.value;let d={id:id||crypto.randomUUID(),code:dCode.value.trim()||'D-'+String(db.dealers.length+1).padStart(3,'0'),name:dName.value.trim(),phone:dPhone.value.trim(),address:dAddress.value.trim()};if(id)db.dealers=db.dealers.map(x=>x.id===id?d:x);else db.dealers.push(d);clearDealer();persist()}
-function editDealer(id){let d=db.dealers.find(x=>x.id===id);dEdit.value=id;dCode.value=d.code;dName.value=d.name;dPhone.value=d.phone;dAddress.value=d.address;show('dealers')}
-function delDealer(id){if(confirm('ডিলার মুছবেন?')){db.dealers=db.dealers.filter(d=>d.id!==id);persist()}}
-function renderDealers(){dealerTable.innerHTML=db.dealers.length?`<div class="tablewrap"><table><thead><tr><th>কোড</th><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>মোট অর্ডার</th><th>পাওনা</th><th>অ্যাকশন</th></tr></thead><tbody>${db.dealers.map(d=>`<tr><td>${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td>${esc(d.address)}</td><td>${db.orders.filter(o=>o.dealerId===d.id).length}</td><td>${money(dueFor(d.id))}</td><td><button class="btn secondary" onclick="editDealer('${d.id}')">এডিট</button><button class="btn danger" onclick="delDealer('${d.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">এখনো কোনো ডিলার নেই।</p>';let opts='<option value="">ডিলার নির্বাচন করুন</option>'+db.dealers.map(d=>`<option value="${d.id}">${esc(d.name)} — ${esc(d.code)}</option>`).join('');oDealer.innerHTML=opts;payDealer.innerHTML=opts}
-function newOrder(){oNo.value='JOMS-'+new Date().getFullYear()+'-'+String(db.orders.length+1).padStart(4,'0');oDate.value=today();oDealer.value='';oComm.value=db.settings.commission||0;oStatus.value='খসড়া';oNote.value='';lineBody.innerHTML='';addLine();calcOrder()}
-function addLine(pid=''){let tr=document.createElement('tr');tr.innerHTML=`<td><select class="lineProduct" onchange="lineChanged(this)"><option value="">পণ্য বাছাই</option>${db.products.filter(p=>p.status==='সক্রিয়').map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.code)} — ${esc(p.name)}</option>`).join('')}</select></td><td><input c
+function deleteProduct(id){if(!confirm('পণ্যটি মুছে ফেলবেন?'))return;db.products=db.products.filter(p=>p.id!==id);save();}
+function renderProducts(){
+ const q=($('productSearch')?.value||'').toLowerCase();
+ $('productRows').innerHTML=db.products.filter(p=>(p.code+' '+p.name).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.size)}</td><td>${esc(p.unit)}</td><td>${money(p.price)}</td><td>${esc(p.status)}</td><td><button class="btn red" onclick="deleteProduct('${esc(p.id)}')">মুছুন</button></td></tr>`).join('');
+}
+function addDealer(){
+ const name=$('dName').value.trim();if(!name){alert('ডিলারের নাম লিখুন');return;}
+ db.dealers.push({id:Date.now().toString(),name,phone:$('dPhone').value.trim(),address:$('dAddress').value.trim()});
+ ['dName','dPhone','dAddress'].forEach(id=>$(id).value='');save();alert('ডিলার সংরক্ষণ হয়েছে');
+}
+function dealerBalance(id){
+ const sales=db.orders.filter(o=>o.dealerId===id).reduce((s,o)=>s+Number(o.final||0)-Number(o.paid||0),0);
+ const payments=db.payments.filter(p=>p.dealerId===id).reduce((s,p)=>s+Number(p.amount||0),0);return sales-payments;
+}
+function deleteDealer(id){if(db.orders.some(o=>o.dealerId===id)||db.payments.some(p=>p.dealerId===id)){alert('এই ডিলারের লেনদেন আছে, তাই মুছতে পারবেন না');return;}if(!confirm('ডিলার মুছে ফেলবেন?'))return;db.dealers=db.dealers.filter(d=>d.id!==id);save();}
+function renderDealers(){$('dealerRows').innerHTML=db.dealers.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td>${esc(d.address)}</td><td>${money(dealerBalance(d.id))}</td><td><button class="btn red" onclick="deleteDealer('${esc(d.id)}')">মুছুন</button></td></tr>`).join('');}
+function fillDealerSelects(){const opts='<option value="">ডিলার নির্বাচন করুন</option>'+db.dealers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');$('oDealer').innerHTML=opts;$('payDealer').innerHTML=opts;}
+function addLine(){
+ const div=document.createElement('div');div.className='line';
+ div.innerHTML=`<select class="lineProduct" onchange="lineChanged(this)"><option value="">পণ্য নির্বাচন</option>${db.products.filter(p=>p.status==='সক্রিয়').map(p=>`<option value="${esc(p.id)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('')}</select><input class="qty" type="number" min="0.01" step="0.01" value="1" placeholder="পরিমাণ" oninput="calculateOrder()"><input class="price" type="number" min="0" step="0.01" value="0" placeholder="দাম" oninput="calculateOrder()"><button class="btn red" onclick="this.parentElement.remove();calculateOrder()">বাদ</button>`;
+ $('orderLines').appendChild(div);calculateOrder();
+}
+function lineChanged(sel){const p=db.products.find(x=>x.id===sel.value);sel.parentElement.querySelector('.price').value=p?p.price:0;calculateOrder();}
+function calculateOrder(){
+ let total=0;document.querySelectorAll('.line').forEach(line=>{total+=(Number(line.querySelector('.qty').value)||0)*(Number(line.querySelector('.price').value)||0);});
+ const rate=Math.max(0,Math.min(100,Number($('oCommission').value)||0)),commission=total*rate/100,final=total-commission,paid=Math.max(0,Number($('oPaid').value)||0);
+ $('oTotal').value=total.toFixed(2);$('oCommissionAmount').value=commission.toFixed(2);$('oFinal').value=final.toFixed(2);return{total,rate,commission,final,paid};
+}
+function saveOrder(){
+ const dealerId=$('oDealer').value;if(!dealerId){alert('ডিলার নির্বাচন করুন');return;}
+ const lines=[];document.querySelectorAll('.line').forEach(line=>{const productId=line.querySelector('.lineProduct').value,qty=Number(line.querySelector('.qty').value)||0,price=Number(line.querySelector('.price').value)||0;if(productId&&qty>0){const p=db.products.find(x=>x.id===productId);if(p)lines.push({productId,code:p.code,name:p.name,qty,price,total:qty*price,unit:p.unit});}});
+ if(!lines.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return;}
+ const c=calculateOrder();if(c.paid>c.final){alert('জমা টাকা চূড়ান্ত টাকার চেয়ে বেশি হতে পারবে না');return;}
+ const order={id:Date.now().toString(),number:newOrderNumber(),date:$('oDate').value||today(),dealerId,lines,total:c.total,rate:c.rate,commission:c.commission,final:c.final,paid:c.paid,note:$('oNote').value.trim()};
+ db.orders.push(order);save();alert('অর্ডার নিশ্চিত হয়েছে');viewInvoice(order.id);
+ $('orderLines').innerHTML='';$('oCommission').value=0;$('oPaid').value=0;$('oNote').value='';$('oDate').value=today();$('oNumber').value=newOrderNumber();
+}
+function renderOrders(){$('orderRows').innerHTML=db.orders.slice().reverse().map(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);return `<tr><td>${esc(o.number)}</td><td>${esc(o.date)}</td><td>${esc(d?.name||'')}</td><td>${money(o.total)}</td><td>${money(o.commission)}</td><td>${money(o.final-o.paid)}</td><td><button class="btn" onclick="viewInvoice('${esc(o.id)}')">ইনভয়েস</button></td></tr>`;}).join('');}
+function viewInvoice(id){
+ const o=db.orders.find(x=>x.id===id);if(!o)return;const d=db.dealers.find(x=>x.id===o.dealerId);
+ $('invoiceContent').innerHTML=`<h2>${esc(db.settings.company)}</h2><p>${esc(db.settings.address)}</p><hr><h3 style="text-align:center">ORDER / INVOICE</h3><p>অর্ডার নম্বর: ${esc(o.number)}<br>তারিখ: ${esc(o.date)}</p><p>ডিলার: ${esc(d?.name||'')}<br>মোবাইল: ${esc(d?.phone||'')}</p><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${esc(l.code)} — ${esc(l.name)}</td><td>${l.qty} ${esc(l.unit)}</td><td>${money(l.price)}</td><td>${money(l.total)}</td></tr>`).join('')}</tbody></table><p>মোট: <b>${money(o.total)}</b></p><p>কমিশন (${o.rate}%): <b>${money(o.commission)}</b></p><p>চূড়ান্ত পরিশোধযোগ্য: <b>${money(o.final)}</b></p><p>জমা: <b>${money(o.paid)}</b></p><p>বকেয়া: <b>${money(o.final-o.paid)}</b></p><p>নোট: ${esc(o.note)}</p><br><br><p style="text-align:right">অনুমোদিত স্বাক্ষর: ${esc(db.settings.signer||'__________________')}</p>`;
+ showPage('invoice');
+}
+function addPayment(){
+ const dealerId=$('payDealer').value,amount=Number($('payAmount').value);if(!dealerId||!Number.isFinite(amount)||amount<=0){alert('ডিলার ও সঠিক টাকার পরিমাণ দিন');return;}
+ if(amount>dealerBalance(dealerId)){alert('জমার টাকা বর্তমান বকেয়ার চেয়ে বেশি');return;}
+ db.payments.push({id:Date.now().toString(),dealerId,amount,date:$('payDate').value||today(),note:$('payNote').value.trim()});
+ $('payAmount').value='';$('payNote').value='';save();alert('জমা সংরক্ষণ হয়েছে');
+}
+function renderLedger(){
+ const entries=[];db.orders.forEach(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);entries.push({date:o.date,name:d?.name||'',type:'অর্ডার',amount:o.final,note:o.number});});
+ db.payments.forEach(p=>{const d=db.dealers.find(x=>x.id===p.dealerId);entries.push({date:p.date,name:d?.name||'',type:'জমা',amount:-p.amount,note:p.note});});
+ entries.sort((a,b)=>b.date.localeCompare(a.date));$('ledgerRows').innerHTML=entries.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.type)}</td><td>${money(Math.abs(e.amount))}</td><td>${esc(e.note)}</td></tr>`).join('');
+}
+function renderReports(){
+ const sales=db.orders.reduce((s,o)=>s+Number(o.total||0),0),commission=db.orders.reduce((s,o)=>s+Number(o.commission||0),0),orderPaid=db.orders.reduce((s,o)=>s+Number(o.paid||0),0),payments=db.payments.reduce((s,p)=>s+Number(p.amount||0),0),due=db.dealers.reduce((s,d)=>s+dealerBalance(d.id),0);
+ $('rCompany').textContent=db.settings.company;$('rDate').textContent=today();$('rOrders').textContent=db.orders.length;$('rSales').textContent=money(sales);$('rCommission').textContent=money(commission);$('rOrderPaid').textContent=money(orderPaid);$('rPayments').textContent=money(payments);$('rPaid').textContent=money(orderPaid+payments);$('rDue').textContent=money(due);
+}
+function saveSettings(){db.settings.company=$('setCompany').value.trim()||defaultDB.settings.company;db.settings.address=$('setAddress').value.trim();db.settings.signer=$('setSigner').value.trim();save();alert('সেটিংস সংরক্ষণ হয়েছে');}
+function printPage(pageId,title){
+ document.querySelectorAll('.page').forEach(p
