@@ -18,144 +18,148 @@ main{padding:13px;max-width:1000px;margin:auto}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:13px}
 h3{margin:0 0 13px;color:var(--navy)}
 label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font-size:15px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:7px;font-size:15px;background:#fff}
 textarea{min-height:65px}
 button{cursor:pointer}.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:bold;margin:5px 3px 5px 0}
 .btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.gray{background:#64748b}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;padding:15px;border-radius:9px;border:1px solid var(--line)}
-.stat strong{display:block;font-size:21px;color:var(--blue);margin-top:7px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:21px;color:var(--blue);margin-top:7px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:#edf3f8}.tablewrap{overflow-x:auto}.small{font-size:12px;color:#64748b}
 .line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(75px,1fr) minmax(85px,1fr) auto;gap:6px;margin:8px 0;align-items:center}
 .invoice{background:#fff;padding:18px;border:1px solid #ddd}
 .invoice h2,.invoice p{text-align:center}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
-.empty{color:#64748b;text-align:center;padding:15px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.line{grid-template-columns:1fr 1fr}.line select{grid-column:1/-1}.line button{grid-column:1/-1}}
+/* Print only the selected report or invoice */
 @media print{
- @page{size:A4;margin:12mm}
- body{background:#fff!important;color:#000!important}
- header,nav,main>.page:not(.print-target),.no-print{display:none!important}
- main{padding:0!important;margin:0!important;max-width:none!important}
- .page.print-target{display:block!important}
- .page.print-target .card{border:0!important;box-shadow:none!important;padding:0!important}
- .invoice{border:0!important;padding:0!important}
- table{font-size:11px}
- th,td{border:1px solid #777!important}
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important;color:#000!important}
+  header,nav,main>.page:not(.print-target),.no-print{display:none!important}
+  main{padding:0!important;margin:0!important;max-width:none!important}
+  .page.print-target{display:block!important}
+  .page.print-target .card{border:0!important;box-shadow:none!important;padding:0!important}
+  .invoice{border:0!important;padding:0!important}
+  table{font-size:11px}
+  th,td{border:1px solid #777!important}
 }
 </style>
 </head>
 <body>
 <header>
- <h2>JOMS — Jamuna UPVC Order Management</h2>
- <p id="companyHeader">Jamuna UPVC pipe and fittings limited</p>
- <p id="addressHeader">Mogarkhal,bypass,gazipur.</p>
+  <h2>JOMS — Jamuna UPVC Order Management</h2>
+  <p id="companyHeader">Jamuna UPVC pipe and fittings limited</p>
+  <p id="addressHeader">Mogarkhal,bypass,gazipur.</p>
 </header>
 <nav class="no-print">
- <button class="active" onclick="showPage('home',this)">হোম</button>
- <button onclick="showPage('products',this)">পণ্য</button>
- <button onclick="showPage('dealers',this)">ডিলার</button>
- <button onclick="showPage('orders',this)">অর্ডার</button>
- <button onclick="showPage('ledger',this)">লেনদেন</button>
- <button onclick="showPage('reports',this)">রিপোর্ট</button>
- <button onclick="showPage('settings',this)">সেটিংস</button>
- <button onclick="showPage('backup',this)">ব্যাকআপ</button>
+  <button class="active" onclick="showPage('home',this)">হোম</button>
+  <button onclick="showPage('products',this)">পণ্য</button>
+  <button onclick="showPage('dealers',this)">ডিলার</button>
+  <button onclick="showPage('orders',this)">অর্ডার</button>
+  <button onclick="showPage('ledger',this)">লেনদেন</button>
+  <button onclick="showPage('reports',this)">রিপোর্ট</button>
+  <button onclick="showPage('settings',this)">সেটিংস</button>
+  <button onclick="showPage('backup',this)">ব্যাকআপ</button>
 </nav>
 <main>
 <section id="home" class="page active">
- <div class="card"><h3>JOMS Dashboard</h3><div class="grid">
-  <div class="stat">মোট পণ্য<strong id="sProducts">0</strong></div>
-  <div class="stat">মোট ডিলার<strong id="sDealers">0</strong></div>
-  <div class="stat">মোট অর্ডার<strong id="sOrders">0</strong></div>
-  <div class="stat">মোট বকেয়া<strong id="sDue">৳ 0.00</strong></div>
- </div></div>
- <div class="card"><h3>কোম্পানির তথ্য</h3><p><b id="homeCompany"></b></p><p id="homeAddress"></p></div>
+  <div class="card"><h3>JOMS Dashboard</h3><div class="grid">
+    <div class="stat">মোট পণ্য<strong id="sProducts">0</strong></div>
+    <div class="stat">মোট ডিলার<strong id="sDealers">0</strong></div>
+    <div class="stat">মোট অর্ডার<strong id="sOrders">0</strong></div>
+    <div class="stat">মোট বকেয়া<strong id="sDue">৳0</strong></div>
+  </div></div>
+  <div class="card"><h3>কোম্পানির তথ্য</h3><p><b id="homeCompany"></b></p><p id="homeAddress"></p></div>
 </section>
 
 <section id="products" class="page">
- <div class="card"><h3>নতুন পণ্য যোগ করুন</h3>
-  <label>Item Code</label><input id="pCode" placeholder="পণ্যের কোড">
-  <label>Product Name</label><input id="pName" placeholder="পণ্যের নাম">
-  <label>Size / Specification</label><input id="pSize" placeholder="সাইজ / স্পেসিফিকেশন">
-  <label>Unit</label><select id="pUnit"><option>পিস</option><option>লিটার</option><option>মিটার</option><option>কেজি</option><option>প্যাকেট</option></select>
-  <label>Price</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="দাম">
-  <label>Status</label><select id="pStatus"><option>সক্রিয়</option><option>নিষ্ক্রিয়</option></select>
-  <button class="btn green" onclick="addProduct()">পণ্য সংরক্ষণ</button>
- </div>
- <div class="card"><h3>পণ্যের তালিকা</h3><input id="productSearch" placeholder="কোড বা নাম দিয়ে খুঁজুন" oninput="renderProducts()">
-  <div class="tablewrap"><table><thead><tr><th>কোড</th><th>নাম</th><th>সাইজ</th><th>ইউনিট</th><th>দাম</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="productRows"></tbody></table></div>
- </div>
+  <div class="card"><h3>নতুন পণ্য যোগ করুন</h3>
+    <label>Item Code</label><input id="pCode" placeholder="পণ্যের কোড">
+    <label>Product Name</label><input id="pName" placeholder="পণ্যের নাম">
+    <label>Size / Specification</label><input id="pSize" placeholder="সাইজ / স্পেসিফিকেশন">
+    <label>Unit</label><select id="pUnit"><option>পিস</option><option>লিটার</option><option>মিটার</option><option>কেজি</option><option>প্যাকেট</option></select>
+    <label>Price</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="দাম">
+    <label>Status</label><select id="pStatus"><option>সক্রিয়</option><option>নিষ্ক্রিয়</option></select>
+    <button class="btn green" onclick="addProduct()">পণ্য সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>পণ্যের তালিকা</h3><input id="productSearch" placeholder="কোড বা নাম দিয়ে খুঁজুন" oninput="renderProducts()">
+    <div class="tablewrap"><table><thead><tr><th>কোড</th><th>নাম</th><th>সাইজ</th><th>ইউনিট</th><th>দাম</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="productRows"></tbody></table></div>
+  </div>
 </section>
 
 <section id="dealers" class="page">
- <div class="card"><h3>নতুন ডিলার যোগ করুন</h3>
-  <label>ডিলারের নাম</label><input id="dName">
-  <label>মোবাইল নম্বর</label><input id="dPhone" type="tel">
-  <label>ঠিকানা</label><textarea id="dAddress"></textarea>
-  <button class="btn green" onclick="addDealer()">ডিলার সংরক্ষণ</button>
- </div>
- <div class="card"><h3>ডিলারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody id="dealerRows"></tbody></table></div></div>
+  <div class="card"><h3>নতুন ডিলার যোগ করুন</h3>
+    <label>ডিলারের নাম</label><input id="dName">
+    <label>মোবাইল নম্বর</label><input id="dPhone" type="tel">
+    <label>ঠিকানা</label><textarea id="dAddress"></textarea>
+    <button class="btn green" onclick="addDealer()">ডিলার সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>ডিলারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>বকেয়া</th><th>অ্যাকশন</th></tr></thead><tbody id="dealerRows"></tbody></table></div></div>
 </section>
 
 <section id="orders" class="page">
- <div class="card"><h3>নতুন অর্ডার তৈরি করুন</h3>
-  <label>অর্ডার নম্বর</label><input id="oNumber" readonly>
-  <label>তারিখ</label><input id="oDate" type="date">
-  <label>ডিলার নির্বাচন</label><select id="oDealer"></select>
-  <h3 style="margin-top:18px">অর্ডারের পণ্য</h3><div id="orderLines"></div>
-  <button class="btn gray" onclick="addLine()">+ পণ্য যোগ করুন</button>
-  <label>মোট টাকা</label><input id="oTotal" readonly value="0.00">
-  <label>কমিশন (%)</label><input id="oCommission" type="number" min="0" max="100" value="0" oninput="calculateOrder()">
-  <label>কমিশনের টাকা</label><input id="oCommissionAmount" readonly value="0.00">
-  <label>কমিশন বাদে চূড়ান্ত টাকা</label><input id="oFinal" readonly value="0.00">
-  <label>জমা টাকা</label><input id="oPaid" type="number" min="0" step="0.01" value="0" oninput="calculateOrder()">
-  <label>নোট</label><textarea id="oNote"></textarea>
-  <button class="btn green" onclick="saveOrder()">অর্ডার নিশ্চিত করুন</button>
- </div>
- <div class="card"><h3>অর্ডারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নম্বর</th><th>তারিখ</th><th>ডিলার</th><th>মোট</th><th>কমিশন</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
+  <div class="card"><h3>নতুন অর্ডার তৈরি করুন</h3>
+    <label>অর্ডার নম্বর</label><input id="oNumber" readonly>
+    <label>তারিখ</label><input id="oDate" type="date">
+    <label>ডিলার নির্বাচন</label><select id="oDealer"></select>
+    <h3 style="margin-top:18px">অর্ডারের পণ্য</h3><div id="orderLines"></div>
+    <button class="btn gray" onclick="addLine()">+ পণ্য যোগ করুন</button>
+    <label>মোট টাকা</label><input id="oTotal" readonly value="0.00">
+    <label>কমিশন (%)</label><input id="oCommission" type="number" min="0" max="100" value="0" oninput="calculateOrder()">
+    <label>কমিশনের টাকা</label><input id="oCommissionAmount" readonly value="0.00">
+    <label>কমিশন বাদে চূড়ান্ত টাকা</label><input id="oFinal" readonly value="0.00">
+    <label>জমা টাকা</label><input id="oPaid" type="number" min="0" step="0.01" value="0" oninput="calculateOrder()">
+    <label>নোট</label><textarea id="oNote"></textarea>
+    <button class="btn green" onclick="saveOrder()">অর্ডার নিশ্চিত করুন</button>
+  </div>
+  <div class="card"><h3>অর্ডারের তালিকা</h3><div class="tablewrap"><table><thead><tr><th>নম্বর</th><th>তারিখ</th><th>ডিলার</th><th>মোট</th><th>কমিশন</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
 </section>
 
 <section id="ledger" class="page">
- <div class="card"><h3>ডিলারের টাকা জমা</h3>
-  <label>ডিলার</label><select id="payDealer"></select>
-  <label>তারিখ</label><input id="payDate" type="date">
-  <label>জমার পরিমাণ</label><input id="payAmount" type="number" min="0.01" step="0.01">
-  <label>বিবরণ</label><input id="payNote">
-  <button class="btn green" onclick="addPayment()">জমা সংরক্ষণ</button>
- </div>
- <div class="card"><h3>ডিলার লেজার</h3><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>ডিলার</th><th>ধরন</th><th>টাকা</th><th>বিবরণ</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+  <div class="card"><h3>ডিলারের টাকা জমা</h3>
+    <label>ডিলার</label><select id="payDealer"></select>
+    <label>তারিখ</label><input id="payDate" type="date">
+    <label>জমার পরিমাণ</label><input id="payAmount" type="number" min="0.01" step="0.01">
+    <label>বিবরণ</label><input id="payNote">
+    <button class="btn green" onclick="addPayment()">জমা সংরক্ষণ</button>
+  </div>
+  <div class="card"><h3>ডিলার লেজার</h3><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>ডিলার</th><th>ধরন</th><th>টাকা</th><th>বিবরণ</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
 </section>
 
 <section id="reports" class="page">
- <div class="card" id="reportContent"><h3>JOMS — বিক্রয় ও আদায় রিপোর্ট</h3>
-  <p>কোম্পানি: <b id="rCompany"></b></p><p>তারিখ: <b id="rDate"></b></p><hr>
-  <p>মোট অর্ডার: <b id="rOrders">0</b></p><p>মোট বিক্রয়: <b id="rSales">৳0</b></p>
-  <p>মোট কমিশন: <b id="rCommission">৳0</b></p><p>অর্ডারে জমা: <b id="rOrderPaid">৳0</b></p>
-  <p>পরবর্তী জমা: <b id="rPayments">৳0</b></p><p>মোট আদায়: <b id="rPaid">৳0</b></p><p>মোট বকেয়া: <b id="rDue">৳0</b></p>
-  <div class="no-print"><button class="btn" onclick="printPage('reports','JOMS-Report')">রিপোর্ট প্রিন্ট / PDF</button></div>
- </div>
+  <div class="card" id="reportContent"><h3>JOMS — বিক্রয় ও আদায় রিপোর্ট</h3>
+    <p>কোম্পানি: <b id="rCompany"></b></p><p>তারিখ: <b id="rDate"></b></p><hr>
+    <p>মোট অর্ডার: <b id="rOrders">0</b></p>
+    <p>মোট বিক্রয়: <b id="rSales">৳0</b></p>
+    <p>মোট কমিশন: <b id="rCommission">৳0</b></p>
+    <p>অর্ডারে জমা: <b id="rOrderPaid">৳0</b></p>
+    <p>পরবর্তী জমা: <b id="rPayments">৳0</b></p>
+    <p>মোট আদায়: <b id="rPaid">৳0</b></p>
+    <p>মোট বকেয়া: <b id="rDue">৳0</b></p>
+    <div class="no-print"><button class="btn" onclick="printPage('reports','JOMS-Report')">রিপোর্ট প্রিন্ট / PDF</button></div>
+  </div>
 </section>
 
 <section id="settings" class="page">
- <div class="card"><h3>কোম্পানির তথ্য পরিবর্তন</h3>
-  <label>কোম্পানির নাম</label><input id="setCompany">
-  <label>ঠিকানা</label><textarea id="setAddress"></textarea>
-  <label>অনুমোদিত স্বাক্ষরকারীর নাম</label><input id="setSigner">
-  <button class="btn green" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
- </div>
+  <div class="card"><h3>কোম্পানির তথ্য পরিবর্তন</h3>
+    <label>কোম্পানির নাম</label><input id="setCompany">
+    <label>ঠিকানা</label><textarea id="setAddress"></textarea>
+    <label>অনুমোদিত স্বাক্ষরকারীর নাম</label><input id="setSigner">
+    <button class="btn green" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+  </div>
 </section>
 
 <section id="backup" class="page">
- <div class="card"><h3>ডেটা ব্যাকআপ</h3><p>আপনার তথ্য JSON ফাইলে সংরক্ষণ করুন।</p><button class="btn green" onclick="backupData()">ব্যাকআপ ডাউনলোড</button></div>
- <div class="card"><h3>ব্যাকআপ রিস্টোর</h3><p>আগে সংরক্ষণ করা JSON ফাইল নির্বাচন করুন।</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn" onclick="restoreData()">ডেটা রিস্টোর</button></div>
- <div class="card"><h3>সতর্কতা</h3><p>অ্যাপের ডেটা মুছে গেলে তথ্য হারাতে পারেন। নিয়মিত ব্যাকআপ রাখুন।</p></div>
+  <div class="card"><h3>ডেটা ব্যাকআপ</h3><p>আপনার তথ্য JSON ফাইলে সংরক্ষণ করুন।</p><button class="btn green" onclick="backupData()">ব্যাকআপ ডাউনলোড</button></div>
+  <div class="card"><h3>ব্যাকআপ রিস্টোর</h3><p>আগে সংরক্ষণ করা JSON ফাইল নির্বাচন করুন।</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="btn" onclick="restoreData()">ডেটা রিস্টোর</button></div>
+  <div class="card"><h3>সতর্কতা</h3><p>অ্যাপের ডেটা মুছে গেলে তথ্য হারাতে পারেন। নিয়মিত ব্যাকআপ রাখুন।</p></div>
 </section>
 
 <section id="invoice" class="page">
- <div class="card invoice" id="invoiceContent"></div>
- <div class="no-print"><button class="btn" onclick="printPage('invoice','JOMS-Invoice')">ইনভয়েস প্রিন্ট / PDF</button><button class="btn gray" onclick="showPage('orders')">ফিরে যান</button></div>
+  <div class="card invoice" id="invoiceContent"></div>
+  <div class="no-print"><button class="btn" onclick="printPage('invoice','JOMS-Invoice')">ইনভয়েস প্রিন্ট / PDF</button><button class="btn gray" onclick="showPage('orders')">ফিরে যান</button></div>
 </section>
 </main>
 
@@ -164,112 +168,89 @@ th{background:#edf3f8}.tablewrap{overflow-x:auto}.small{font-size:12px;color:#64
 const KEY='joms_demo_v1';
 const defaultDB={products:[],dealers:[],orders:[],payments:[],settings:{company:'Jamuna UPVC pipe and fittings limited',address:'Mogarkhal,bypass,gazipur.',signer:''}};
 let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){db={};}
+db.products=Array.isArray(db.products)?db.products:[];
+db.dealers=Array.isArray(db.dealers)?db.dealers:[];
+db.orders=Array.isArray(db.orders)?db.orders:[];
+db.payments=Array.isArray(db.payments)?db.payments:[];
+db.settings={...defaultDB.settings,...(db.settings||{})};
+
 function $(id){return document.getElementById(id);}
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return '৳ '+Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function money(n){return '৳ '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function loadData(){
- try{const raw=localStorage.getItem(KEY);db=raw?JSON.parse(raw):{};}catch(e){db={};}
- db=db&&typeof db==='object'?db:{};
- db.products=Array.isArray(db.products)?db.products:[];
- db.dealers=Array.isArray(db.dealers)?db.dealers:[];
- db.orders=Array.isArray(db.orders)?db.orders:[];
- db.payments=Array.isArray(db.payments)?db.payments:[];
- db.settings={...defaultDB.settings,...(db.settings||{})};
-}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch(e){alert('ডেটা সংরক্ষণ করা যায়নি। ফোনে স্টোরেজ খালি আছে কি না দেখুন।');return false;}}
-function save(){if(persist())refresh();}
-function showPage(id,btn){
- const target=$(id);if(!target){alert('পেজ পাওয়া যায়নি: '+id);return;}
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','print-target'));
- target.classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- refresh();
-}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));}
+function save(){persist();refresh();}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','print-target'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');refresh();}
 function newOrderNumber(){return 'JOMS-'+String(db.orders.length+1).padStart(5,'0');}
+
 function addProduct(){
  const code=$('pCode').value.trim(),name=$('pName').value.trim(),raw=$('pPrice').value,price=Number(raw);
  if(!code||!name||raw.trim()===''||!Number.isFinite(price)||price<0){alert('কোড, নাম ও সঠিক দাম দিন');return;}
  if(db.products.some(p=>String(p.code).toLowerCase()===code.toLowerCase())){alert('এই Item Code আগে থেকেই আছে');return;}
- db.products.push({id:String(Date.now()),code,name,size:$('pSize').value.trim(),unit:$('pUnit').value,price,status:$('pStatus').value});
+ db.products.push({id:Date.now().toString(),code,name,size:$('pSize').value.trim(),unit:$('pUnit').value,price,status:$('pStatus').value});
  ['pCode','pName','pSize','pPrice'].forEach(id=>$(id).value='');save();alert('পণ্য সংরক্ষণ হয়েছে');
 }
 function deleteProduct(id){if(!confirm('পণ্যটি মুছে ফেলবেন?'))return;db.products=db.products.filter(p=>p.id!==id);save();}
 function renderProducts(){
  const q=($('productSearch')?.value||'').toLowerCase();
- const rows=db.products.filter(p=>(String(p.code)+' '+String(p.name)).toLowerCase().includes(q));
- $('productRows').innerHTML=rows.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.size)}</td><td>${esc(p.unit)}</td><td>${money(p.price)}</td><td>${esc(p.status)}</td><td><button class="btn red" onclick="deleteProduct('${esc(p.id)}')">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">কোনো পণ্য নেই</td></tr>';
+ $('productRows').innerHTML=db.products.filter(p=>(p.code+' '+p.name).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.size)}</td><td>${esc(p.unit)}</td><td>${money(p.price)}</td><td>${esc(p.status)}</td><td><button class="btn red" onclick="deleteProduct('${esc(p.id)}')">মুছুন</button></td></tr>`).join('');
 }
 function addDealer(){
  const name=$('dName').value.trim();if(!name){alert('ডিলারের নাম লিখুন');return;}
- db.dealers.push({id:String(Date.now()),name,phone:$('dPhone').value.trim(),address:$('dAddress').value.trim()});
+ db.dealers.push({id:Date.now().toString(),name,phone:$('dPhone').value.trim(),address:$('dAddress').value.trim()});
  ['dName','dPhone','dAddress'].forEach(id=>$(id).value='');save();alert('ডিলার সংরক্ষণ হয়েছে');
 }
 function dealerBalance(id){
  const sales=db.orders.filter(o=>o.dealerId===id).reduce((s,o)=>s+Number(o.final||0)-Number(o.paid||0),0);
- const payments=db.payments.filter(p=>p.dealerId===id).reduce((s,p)=>s+Number(p.amount||0),0);
- return sales-payments;
+ const payments=db.payments.filter(p=>p.dealerId===id).reduce((s,p)=>s+Number(p.amount||0),0);return sales-payments;
 }
-function deleteDealer(id){
- if(db.orders.some(o=>o.dealerId===id)||db.payments.some(p=>p.dealerId===id)){alert('এই ডিলারের লেনদেন আছে, তাই মুছতে পারবেন না');return;}
- if(!confirm('ডিলার মুছে ফেলবেন?'))return;db.dealers=db.dealers.filter(d=>d.id!==id);save();
-}
-function renderDealers(){
- $('dealerRows').innerHTML=db.dealers.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td>${esc(d.address)}</td><td>${money(dealerBalance(d.id))}</td><td><button class="btn red" onclick="deleteDealer('${esc(d.id)}')">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">কোনো ডিলার নেই</td></tr>';
-}
-function fillDealerSelects(){
- const opts='<option value="">ডিলার নির্বাচন করুন</option>'+db.dealers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
- $('oDealer').innerHTML=opts;$('payDealer').innerHTML=opts;
-}
+function deleteDealer(id){if(db.orders.some(o=>o.dealerId===id)||db.payments.some(p=>p.dealerId===id)){alert('এই ডিলারের লেনদেন আছে, তাই মুছতে পারবেন না');return;}if(!confirm('ডিলার মুছে ফেলবেন?'))return;db.dealers=db.dealers.filter(d=>d.id!==id);save();}
+function renderDealers(){$('dealerRows').innerHTML=db.dealers.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.phone)}</td><td>${esc(d.address)}</td><td>${money(dealerBalance(d.id))}</td><td><button class="btn red" onclick="deleteDealer('${esc(d.id)}')">মুছুন</button></td></tr>`).join('');}
+function fillDealerSelects(){const opts='<option value="">ডিলার নির্বাচন করুন</option>'+db.dealers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');$('oDealer').innerHTML=opts;$('payDealer').innerHTML=opts;}
 function addLine(){
  const div=document.createElement('div');div.className='line';
- div.innerHTML=`<select class="lineProduct" onchange="lineChanged(this)"><option value="">পণ্য নির্বাচন</option>${db.products.filter(p=>p.status==='সক্রিয়').map(p=>`<option value="${esc(p.id)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('')}</select><input class="qty" type="number" min="0.01" step="0.01" value="1" placeholder="পরিমাণ" oninput="calculateOrder()"><input class="price" type="number" min="0" step="0.01" value="0" placeholder="দাম" oninput="calculateOrder()"><button type="button" class="btn red" onclick="this.parentElement.remove();calculateOrder()">বাদ</button>`;
+ div.innerHTML=`<select class="lineProduct" onchange="lineChanged(this)"><option value="">পণ্য নির্বাচন</option>${db.products.filter(p=>p.status==='সক্রিয়').map(p=>`<option value="${esc(p.id)}">${esc(p.code)} — ${esc(p.name)}</option>`).join('')}</select><input class="qty" type="number" min="0.01" step="0.01" value="1" placeholder="পরিমাণ" oninput="calculateOrder()"><input class="price" type="number" min="0" step="0.01" value="0" placeholder="দাম" oninput="calculateOrder()"><button class="btn red" onclick="this.parentElement.remove();calculateOrder()">বাদ</button>`;
  $('orderLines').appendChild(div);calculateOrder();
 }
 function lineChanged(sel){const p=db.products.find(x=>x.id===sel.value);sel.parentElement.querySelector('.price').value=p?p.price:0;calculateOrder();}
 function calculateOrder(){
- let total=0;
- document.querySelectorAll('#orderLines .line').forEach(line=>{total+=(Number(line.querySelector('.qty').value)||0)*(Number(line.querySelector('.price').value)||0);});
+ let total=0;document.querySelectorAll('.line').forEach(line=>{total+=(Number(line.querySelector('.qty').value)||0)*(Number(line.querySelector('.price').value)||0);});
  const rate=Math.max(0,Math.min(100,Number($('oCommission').value)||0)),commission=total*rate/100,final=total-commission,paid=Math.max(0,Number($('oPaid').value)||0);
  $('oTotal').value=total.toFixed(2);$('oCommissionAmount').value=commission.toFixed(2);$('oFinal').value=final.toFixed(2);return{total,rate,commission,final,paid};
 }
 function saveOrder(){
  const dealerId=$('oDealer').value;if(!dealerId){alert('ডিলার নির্বাচন করুন');return;}
- const lines=[];
- document.querySelectorAll('#orderLines .line').forEach(line=>{
-  const productId=line.querySelector('.lineProduct').value,qty=Number(line.querySelector('.qty').value)||0,price=Number(line.querySelector('.price').value)||0;
-  if(productId&&qty>0){const p=db.products.find(x=>x.id===productId);if(p)lines.push({productId,code:p.code,name:p.name,qty,price,total:qty*price,unit:p.unit});}
- });
+ const lines=[];document.querySelectorAll('.line').forEach(line=>{const productId=line.querySelector('.lineProduct').value,qty=Number(line.querySelector('.qty').value)||0,price=Number(line.querySelector('.price').value)||0;if(productId&&qty>0){const p=db.products.find(x=>x.id===productId);if(p)lines.push({productId,code:p.code,name:p.name,qty,price,total:qty*price,unit:p.unit});}});
  if(!lines.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return;}
  const c=calculateOrder();if(c.paid>c.final){alert('জমা টাকা চূড়ান্ত টাকার চেয়ে বেশি হতে পারবে না');return;}
- const order={id:String(Date.now()),number:newOrderNumber(),date:$('oDate').value||today(),dealerId,lines,total:c.total,rate:c.rate,commission:c.commission,final:c.final,paid:c.paid,note:$('oNote').value.trim()};
- db.orders.push(order);if(!persist())return;
- refresh();alert('অর্ডার নিশ্চিত হয়েছে');viewInvoice(order.id);
- $('orderLines').innerHTML='';$('oCommission').value=0;$('oPaid').value=0;$('oNote').value='';$('oDate').value=today();$('oNumber').value=newOrderNumber();calculateOrder();
+ const order={id:Date.now().toString(),number:newOrderNumber(),date:$('oDate').value||today(),dealerId,lines,total:c.total,rate:c.rate,commission:c.commission,final:c.final,paid:c.paid,note:$('oNote').value.trim()};
+ db.orders.push(order);save();alert('অর্ডার নিশ্চিত হয়েছে');viewInvoice(order.id);
+ $('orderLines').innerHTML='';$('oCommission').value=0;$('oPaid').value=0;$('oNote').value='';$('oDate').value=today();$('oNumber').value=newOrderNumber();
 }
-function renderOrders(){
- $('orderRows').innerHTML=db.orders.slice().reverse().map(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);return `<tr><td>${esc(o.number)}</td><td>${esc(o.date)}</td><td>${esc(d?.name||'')}</td><td>${money(o.total)}</td><td>${money(o.commission)}</td><td>${money(Number(o.final||0)-Number(o.paid||0))}</td><td><button class="btn" onclick="viewInvoice('${esc(o.id)}')">ইনভয়েস</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">কোনো অর্ডার নেই</td></tr>';
-}
+function renderOrders(){$('orderRows').innerHTML=db.orders.slice().reverse().map(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);return `<tr><td>${esc(o.number)}</td><td>${esc(o.date)}</td><td>${esc(d?.name||'')}</td><td>${money(o.total)}</td><td>${money(o.commission)}</td><td>${money(o.final-o.paid)}</td><td><button class="btn" onclick="viewInvoice('${esc(o.id)}')">ইনভয়েস</button></td></tr>`;}).join('');}
 function viewInvoice(id){
  const o=db.orders.find(x=>x.id===id);if(!o)return;const d=db.dealers.find(x=>x.id===o.dealerId);
- $('invoiceContent').innerHTML=`<h2>${esc(db.settings.company)}</h2><p>${esc(db.settings.address)}</p><hr><h3 style="text-align:center">ORDER / INVOICE</h3><p>অর্ডার নম্বর: ${esc(o.number)}<br>তারিখ: ${esc(o.date)}</p><p>ডিলার: ${esc(d?.name||'')}<br>মোবাইল: ${esc(d?.phone||'')}</p><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead><tbody>${(o.lines||[]).map(l=>`<tr><td>${esc(l.code)} — ${esc(l.name)}</td><td>${l.qty} ${esc(l.unit)}</td><td>${money(l.price)}</td><td>${money(l.total)}</td></tr>`).join('')}</tbody></table><p>মোট: <b>${money(o.total)}</b></p><p>কমিশন (${Number(o.rate||0)}%): <b>${money(o.commission)}</b></p><p>চূড়ান্ত পরিশোধযোগ্য: <b>${money(o.final)}</b></p><p>জমা: <b>${money(o.paid)}</b></p><p>বকেয়া: <b>${money(Number(o.final||0)-Number(o.paid||0))}</b></p><p>নোট: ${esc(o.note)}</p><br><br><p style="text-align:right">অনুমোদিত স্বাক্ষর: ${esc(db.settings.signer||'__________________')}</p>`;
+ $('invoiceContent').innerHTML=`<h2>${esc(db.settings.company)}</h2><p>${esc(db.settings.address)}</p><hr><h3 style="text-align:center">ORDER / INVOICE</h3><p>অর্ডার নম্বর: ${esc(o.number)}<br>তারিখ: ${esc(o.date)}</p><p>ডিলার: ${esc(d?.name||'')}<br>মোবাইল: ${esc(d?.phone||'')}</p><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${esc(l.code)} — ${esc(l.name)}</td><td>${l.qty} ${esc(l.unit)}</td><td>${money(l.price)}</td><td>${money(l.total)}</td></tr>`).join('')}</tbody></table><p>মোট: <b>${money(o.total)}</b></p><p>কমিশন (${o.rate}%): <b>${money(o.commission)}</b></p><p>চূড়ান্ত পরিশোধযোগ্য: <b>${money(o.final)}</b></p><p>জমা: <b>${money(o.paid)}</b></p><p>বকেয়া: <b>${money(o.final-o.paid)}</b></p><p>নোট: ${esc(o.note)}</p><br><br><p style="text-align:right">অনুমোদিত স্বাক্ষর: ${esc(db.settings.signer||'__________________')}</p>`;
  showPage('invoice');
 }
 function addPayment(){
- const dealerId=$('payDealer').value,amount=Number($('payAmount').value);
- if(!dealerId||!Number.isFinite(amount)||amount<=0){alert('ডিলার ও সঠিক টাকার পরিমাণ দিন');return;}
+ const dealerId=$('payDealer').value,amount=Number($('payAmount').value);if(!dealerId||!Number.isFinite(amount)||amount<=0){alert('ডিলার ও সঠিক টাকার পরিমাণ দিন');return;}
  if(amount>dealerBalance(dealerId)){alert('জমার টাকা বর্তমান বকেয়ার চেয়ে বেশি');return;}
- db.payments.push({id:String(Date.now()),dealerId,amount,date:$('payDate').value||today(),note:$('payNote').value.trim()});
+ db.payments.push({id:Date.now().toString(),dealerId,amount,date:$('payDate').value||today(),note:$('payNote').value.trim()});
  $('payAmount').value='';$('payNote').value='';save();alert('জমা সংরক্ষণ হয়েছে');
 }
 function renderLedger(){
- const entries=[];
- db.orders.forEach(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);entries.push({date:o.date,name:d?.name||'',type:'অর্ডার',amount:o.final,note:o.number});});
- db.payments.forEach(p=>{const d=db.dealers.find(x=>x.id===p.dealerId);entries.push({date:p.date,name:d?.name||'',type:'জমা',amount:p.amount,note:p.note});});
- entries.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- $('ledgerRows').innerHTML=entries.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.type)}</td><td>${money(e.amount)}</td><td>${esc(e.note)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">কোনো লেনদেন নেই</td></tr>';
+ const entries=[];db.orders.forEach(o=>{const d=db.dealers.find(x=>x.id===o.dealerId);entries.push({date:o.date,name:d?.name||'',type:'অর্ডার',amount:o.final,note:o.number});});
+ db.payments.forEach(p=>{const d=db.dealers.find(x=>x.id===p.dealerId);entries.push({date:p.date,name:d?.name||'',type:'জমা',amount:-p.amount,note:p.note});});
+ entries.sort((a,b)=>b.date.localeCompare(a.date));$('ledgerRows').innerHTML=entries.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.type)}</td><td>${money(Math.abs(e.amount))}</td><td>${esc(e.note)}</td></tr>`).join('');
 }
 function renderReports(){
  const sales=db.orders.reduce((s,o)=>s+Number(o.total||0),0),commission=db.orders.reduce((s,o)=>s+Number(o.commission||0),0),orderPaid=db.orders.reduce((s,o)=>s+Number(o.paid||0),0),payments=db.payments.reduce((s,p)=>s+Number(p.amount||0),0),due=db.dealers.reduce((s,d)=>s+dealerBalance(d.id),0);
- $('rCompany').textContent=db.settings.company;$('rDate').text
+ $('rCompany').textContent=db.settings.company;$('rDate').textContent=today();$('rOrders').textContent=db.orders.length;$('rSales').textContent=money(sales);$('rCommission').textContent=money(commission);$('rOrderPaid').textContent=money(orderPaid);$('rPayments').textContent=money(payments);$('rPaid').textContent=money(orderPaid+payments);$('rDue').textContent=money(due);
+}
+function saveSettings(){db.settings.company=$('setCompany').value.trim()||defaultDB.settings.company;db.settings.address=$('setAddress').value.trim();db.settings.signer=$('setSigner').value.trim();save();alert('সেটিংস সংরক্ষণ হয়েছে');}
+
+function printPage(pageId,title){
+  const target=$(pageId);
+  if(!target){aler
