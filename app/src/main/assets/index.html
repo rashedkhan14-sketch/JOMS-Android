@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -382,12 +381,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 </section>
 
+<section id="orderDetails" class="page">
+  <h2>অর্ডার / ইনভয়েস বিবরণ</h2>
+  <div class="card">
+    <div id="orderDetailsContent"></div>
+    <button type="button" class="btn" id="printInvoice">ইনভয়েস প্রিন্ট / PDF</button>
+    <button type="button" class="btn secondary" data-go="orders">অর্ডারে ফিরে যান</button>
+  </div>
+</section>
+
 </main>
 <footer>JOMS — Jamuna UPVC Order Management</footer>
 
 <script>
-/* JOMS DAY 133 — PART 2 */
+"use strict";
 
+/* JOMS Day 133 — corrected working application script */
 const $ = id => document.getElementById(id);
 const KEY = "joms_demo_v1";
 
@@ -404,130 +413,99 @@ let db = {
     language: "bn"
   }
 };
-
 let orderCart = [];
+let currentOrderId = null;
 
-function uid(){
-  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
-
-function today(){
+function today() {
   const d = new Date();
-  return [
-    d.getFullYear(),
-    String(d.getMonth()+1).padStart(2,"0"),
-    String(d.getDate()).padStart(2,"0")
-  ].join("-");
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
 }
-
-function money(value){
-  return "৳ " + Number(value || 0).toLocaleString("en-BD",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
+function money(value) {
+  return "৳ " + Number(value || 0).toLocaleString("en-BD", {minimumFractionDigits:2, maximumFractionDigits:2});
 }
-
-function safe(value){
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[ch]);
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-
-function saveDB(){
-  try{
+function saveDB() {
+  try {
     localStorage.setItem(KEY, JSON.stringify(db));
     return true;
-  }catch(error){
-    alert("ডেটা সংরক্ষণ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।");
+  } catch (error) {
     console.error(error);
+    alert("ডেটা সংরক্ষণ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।");
     return false;
   }
 }
-
-function loadDB(){
-  try{
-    const saved = localStorage.getItem(KEY);
-    if(saved){
-      const parsed = JSON.parse(saved);
-      db = {
-        ...db,
-        ...parsed,
-        products: Array.isArray(parsed.products) ? parsed.products : [],
-        dealers: Array.isArray(parsed.dealers) ? parsed.dealers : [],
-        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-        payments: Array.isArray(parsed.payments) ? parsed.payments : [],
-        settings: {
-          ...db.settings,
-          ...(parsed.settings || {})
-        }
-      };
-    }
-  }catch(error){
-    console.error("Load error:",error);
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const old = JSON.parse(raw);
+    db = {
+      ...db, ...old,
+      products: Array.isArray(old.products) ? old.products : [],
+      dealers: Array.isArray(old.dealers) ? old.dealers : [],
+      orders: Array.isArray(old.orders) ? old.orders : [],
+      payments: Array.isArray(old.payments) ? old.payments : [],
+      settings: {...db.settings, ...(old.settings || {})}
+    };
+  } catch (error) {
+    console.error("Load error:", error);
     alert("আগের ডেটা পড়তে সমস্যা হয়েছে।");
   }
 }
-
-function showPage(pageId){
-  document.querySelectorAll(".page").forEach(page=>{
-    page.classList.toggle("active",page.id === pageId);
-  });
-
-  document.querySelectorAll("#mainNav button").forEach(button=>{
-    button.classList.toggle("active",button.dataset.page === pageId);
-  });
-
+function showPage(pageId) {
+  const target = $(pageId);
+  if (!target) {
+    alert("এই পেজটি পাওয়া যায়নি: " + pageId);
+    return;
+  }
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === pageId));
+  document.querySelectorAll("#mainNav button").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
   refreshAll();
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
 }
+function dealerName(id) {
+  const d = db.dealers.find(x => x.id === id);
+  return d ? d.name : "অজানা ডিলার";
+}
+function dealerOrdersTotal(id) {
+  return db.orders.filter(o => o.dealerId === id).reduce((s,o) => s + Number(o.payable ?? o.total ?? 0), 0);
+}
+function dealerPaymentsTotal(id) {
+  return db.payments.filter(p => p.dealerId === id).reduce((s,p) => s + Number(p.amount || 0), 0);
+}
+function dealerBalance(id) { return dealerOrdersTotal(id) - dealerPaymentsTotal(id); }
 
-function refreshAll(){
+function refreshAll() {
   renderDashboard();
   renderProducts();
   renderDealers();
   updateDealerOptions();
   updateProductOptions();
+  renderOrderCart();
   renderOrders();
   renderLedger();
   renderReports();
   loadSettingsForm();
 }
-
-function renderDashboard(){
+function renderDashboard() {
   $("dashProducts").textContent = db.products.length;
   $("dashDealers").textContent = db.dealers.length;
   $("dashOrders").textContent = db.orders.length;
-
-  const due = db.dealers.reduce((sum,dealer)=>{
-    return sum + dealerBalance(dealer.id);
-  },0);
-
-  $("dashDue").textContent = money(due);
-
+  $("dashDue").textContent = money(db.dealers.reduce((s,d) => s + dealerBalance(d.id), 0));
   const recent = [...db.orders].reverse().slice(0,5);
-
-  if(!recent.length){
-    $("recentOrders").innerHTML = "এখনো কোনো অর্ডার নেই";
-    return;
-  }
-
-  $("recentOrders").innerHTML = recent.map(order=>`
-    <div class="card">
-      <strong>${safe(order.number)}</strong><br>
-      ডিলার: ${safe(dealerName(order.dealerId))}<br>
-      তারিখ: ${safe(order.date)}<br>
-      মোট: ${money(order.total)}
-    </div>
-  `).join("");
+  $("recentOrders").innerHTML = recent.length ? recent.map(o => `
+    <div class="card"><strong>${safe(o.number)}</strong><br>
+    ডিলার: ${safe(dealerName(o.dealerId))}<br>তারিখ: ${safe(o.date)}<br>
+    মোট: ${money(o.total)} </div>`).join("") : "এখনো কোনো অর্ডার নেই";
 }
 
-/* PRODUCT FUNCTIONS */
-
-function clearProductForm(){
+/* Products */
+function clearProductForm() {
   $("productEditId").value = "";
   $("productCode").value = "";
   $("productName").value = "";
@@ -536,776 +514,288 @@ function clearProductForm(){
   $("productPrice").value = "";
   $("productStatus").value = "সক্রিয়";
 }
-
-function saveProduct(){
+function saveProduct() {
   const id = $("productEditId").value;
   const code = $("productCode").value.trim();
   const name = $("productName").value.trim();
-  const size = $("productSize").value.trim();
-  const unit = $("productUnit").value;
   const price = Number($("productPrice").value);
-  const status = $("productStatus").value;
-
-  if(!code || !name){
-    alert("Item Code এবং পণ্যের নাম লিখুন।");
-    return;
-  }
-
-  if(!Number.isFinite(price) || price < 0){
-    alert("সঠিক পণ্যের দর লিখুন।");
-    return;
-  }
-
-  const duplicate = db.products.some(product=>
-    product.code.toLowerCase() === code.toLowerCase() &&
-    product.id !== id
-  );
-
-  if(duplicate){
-    alert("এই Item Code আগে ব্যবহার করা হয়েছে।");
-    return;
-  }
-
-  const product = {
-    id: id || uid(),
-    code,
-    name,
-    size,
-    unit,
-    price,
-    status
-  };
-
-  if(id){
-    const index = db.products.findIndex(item=>item.id === id);
-    if(index >= 0) db.products[index] = product;
-  }else{
-    db.products.push(product);
-  }
-
-  if(saveDB()){
-    clearProductForm();
-    refreshAll();
-    alert("পণ্য সংরক্ষণ হয়েছে।");
-  }
+  if (!code || !name) return alert("Item Code এবং পণ্যের নাম লিখুন।");
+  if (!Number.isFinite(price) || price < 0) return alert("সঠিক পণ্যের দর লিখুন।");
+  if (db.products.some(p => p.code.toLowerCase() === code.toLowerCase() && p.id !== id))
+    return alert("এই Item Code আগে ব্যবহার করা হয়েছে।");
+  const product = {id: id || uid(), code, name, size:$("productSize").value.trim(),
+    unit:$("productUnit").value, price, status:$("productStatus").value};
+  if (id) {
+    const i = db.products.findIndex(p => p.id === id);
+    if (i >= 0) db.products[i] = product;
+  } else db.products.push(product);
+  if (saveDB()) { clearProductForm(); refreshAll(); alert("পণ্য সংরক্ষণ হয়েছে।"); }
+}
+function editProduct(id) {
+  const p = db.products.find(x => x.id === id); if (!p) return;
+  $("productEditId").value=p.id; $("productCode").value=p.code; $("productName").value=p.name;
+  $("productSize").value=p.size || ""; $("productUnit").value=p.unit || "পিস";
+  $("productPrice").value=p.price; $("productStatus").value=p.status || "সক্রিয়";
+  showPage("products"); $("productCode").focus();
+}
+function deleteProduct(id) {
+  if (db.orders.some(o => (o.items || []).some(i => i.productId === id)))
+    return alert("এই পণ্যটি অর্ডারে ব্যবহৃত হয়েছে। মুছে ফেলা যাবে না।");
+  if (!confirm("এই পণ্যটি মুছে ফেলতে চান?")) return;
+  db.products = db.products.filter(p => p.id !== id);
+  if (saveDB()) refreshAll();
+}
+function renderProducts() {
+  const q = ($("productSearch").value || "").toLowerCase();
+  const list = db.products.filter(p => [p.code,p.name,p.size].some(v => String(v || "").toLowerCase().includes(q)));
+  $("productList").innerHTML = list.length ? `<div class="table-wrap"><table><thead><tr>
+    <th>Item Code</th><th>পণ্যের নাম</th><th>সাইজ</th><th>একক</th><th>দর</th><th>স্ট্যাটাস</th><th>কাজ</th>
+    </tr></thead><tbody>${list.map(p => `<tr><td>${safe(p.code)}</td><td>${safe(p.name)}</td>
+    <td>${safe(p.size)}</td><td>${safe(p.unit)}</td><td>${money(p.price)}</td><td>${safe(p.status)}</td>
+    <td><button type="button" class="btn" data-action="edit-product" data-id="${safe(p.id)}">Edit</button>
+    <button type="button" class="btn red" data-action="delete-product" data-id="${safe(p.id)}">Delete</button></td></tr>`).join("")}
+    </tbody></table></div>` : '<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
 }
 
-function editProduct(id){
-  const product = db.products.find(item=>item.id === id);
-  if(!product) return;
-
-  $("productEditId").value = product.id;
-  $("productCode").value = product.code;
-  $("productName").value = product.name;
-  $("productSize").value = product.size;
-  $("productUnit").value = product.unit;
-  $("productPrice").value = product.price;
-  $("productStatus").value = product.status;
-
-  showPage("products");
-  $("productCode").focus();
+/* Dealers */
+function clearDealerForm() {
+  $("dealerEditId").value=""; $("dealerName").value=""; $("dealerPhone").value="";
+  $("dealerAddress").value=""; $("dealerNote").value="";
+}
+function saveDealer() {
+  const id=$("dealerEditId").value, name=$("dealerName").value.trim();
+  if (!name) return alert("ডিলারের নাম লিখুন।");
+  const d={id:id || uid(), name, phone:$("dealerPhone").value.trim(),
+    address:$("dealerAddress").value.trim(), note:$("dealerNote").value.trim()};
+  if (id) { const i=db.dealers.findIndex(x=>x.id===id); if(i>=0) db.dealers[i]=d; }
+  else db.dealers.push(d);
+  if(saveDB()){clearDealerForm();refreshAll();alert("ডিলারের তথ্য সংরক্ষণ হয়েছে।");}
+}
+function editDealer(id) {
+  const d=db.dealers.find(x=>x.id===id); if(!d)return;
+  $("dealerEditId").value=d.id; $("dealerName").value=d.name; $("dealerPhone").value=d.phone||"";
+  $("dealerAddress").value=d.address||""; $("dealerNote").value=d.note||"";
+  showPage("dealers"); $("dealerName").focus();
+}
+function deleteDealer(id) {
+  if(db.orders.some(o=>o.dealerId===id) || db.payments.some(p=>p.dealerId===id))
+    return alert("এই ডিলারের নামে অর্ডার বা পেমেন্ট আছে। তাই মুছে ফেলা যাবে না।");
+  if(!confirm("ডিলার মুছে ফেলতে চান?"))return;
+  db.dealers=db.dealers.filter(d=>d.id!==id); if(saveDB())refreshAll();
+}
+function renderDealers() {
+  const q=($("dealerSearch").value||"").toLowerCase();
+  const list=db.dealers.filter(d=>[d.name,d.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+  $("dealerList").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr>
+    <th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>বকেয়া</th><th>কাজ</th></tr></thead><tbody>
+    ${list.map(d=>`<tr><td>${safe(d.name)}</td><td>${safe(d.phone)}</td><td>${safe(d.address)}</td>
+    <td>${money(dealerBalance(d.id))}</td><td><button type="button" class="btn" data-action="edit-dealer" data-id="${safe(d.id)}">Edit</button>
+    <button type="button" class="btn red" data-action="delete-dealer" data-id="${safe(d.id)}">Delete</button></td></tr>`).join("")}
+    </tbody></table></div>`:'<div class="empty">কোনো ডিলার নেই।</div>';
+}
+function updateDealerOptions() {
+  const opts=db.dealers.map(d=>`<option value="${safe(d.id)}">${safe(d.name)}</option>`).join("");
+  $("orderDealer").innerHTML='<option value="">ডিলার নির্বাচন করুন</option>'+opts;
+  $("ledgerDealer").innerHTML='<option value="">ডিলার নির্বাচন করুন</option>'+opts;
 }
 
-function deleteProduct(id){
-  if(!confirm("এই পণ্যটি মুছে ফেলতে চান?")) return;
-
-  db.products = db.products.filter(item=>item.id !== id);
-
-  if(saveDB()) refreshAll();
+/* Orders */
+function updateProductOptions() {
+  $("orderProduct").innerHTML='<option value="">পণ্য নির্বাচন করুন</option>'+
+    db.products.filter(p=>p.status==="সক্রিয়").map(p=>`<option value="${safe(p.id)}">${safe(p.code)} — ${safe(p.name)}</option>`).join("");
 }
-
-function renderProducts(){
-  const search = ($("productSearch")?.value || "").toLowerCase();
-
-  const products = db.products.filter(product=>
-    product.code.toLowerCase().includes(search) ||
-    product.name.toLowerCase().includes(search) ||
-    product.size.toLowerCase().includes(search)
-  );
-
-  if(!products.length){
-    $("productList").innerHTML = '<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
-    return;
-  }
-
-  $("productList").innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Item Code</th>
-          <th>পণ্যের নাম</th>
-          <th>সাইজ</th>
-          <th>একক</th>
-          <th>দর</th>
-          <th>স্ট্যাটাস</th>
-          <th>কাজ</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${products.map(product=>`
-        <tr>
-          <td>${safe(product.code)}</td>
-          <td>${safe(product.name)}</td>
-          <td>${safe(product.size)}</td>
-          <td>${safe(product.unit)}</td>
-          <td>${money(product.price)}</td>
-          <td>${safe(product.status)}</td>
-          <td>
-            <button class="btn" type="button" data-action="edit-product" data-id="${safe(product.id)}">Edit</button>
-            <button class="btn red" type="button" data-action="delete-product" data-id="${safe(product.id)}">Delete</button>
-          </td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>
-    </div>
-  `;
+function addOrderItem() {
+  const p=db.products.find(x=>x.id===$("orderProduct").value);
+  const qty=Number($("orderQty").value), rate=Number($("orderRate").value);
+  if(!p)return alert("প্রথমে পণ্য নির্বাচন করুন।");
+  if(!Number.isFinite(qty)||qty<=0)return alert("সঠিক পরিমাণ লিখুন।");
+  if(!Number.isFinite(rate)||rate<0)return alert("সঠিক দর লিখুন।");
+  const found=orderCart.find(x=>x.productId===p.id);
+  if(found){found.qty+=qty;found.rate=rate;}
+  else orderCart.push({productId:p.id,code:p.code,name:p.name,size:p.size,unit:p.unit,qty,rate});
+  renderOrderCart(); $("orderQty").value="1";
 }
-
-/* DEALER FUNCTIONS */
-
-function clearDealerForm(){
-  $("dealerEditId").value = "";
-  $("dealerName").value = "";
-  $("dealerPhone").value = "";
-  $("dealerAddress").value = "";
-  $("dealerNote").value = "";
+function removeOrderItem(index) { orderCart.splice(Number(index),1); renderOrderCart(); }
+function renderOrderCart() {
+  if(!orderCart.length){$("orderCart").innerHTML='<div class="empty">এখনো কোনো পণ্য যোগ হয়নি।</div>';$("orderTotal").textContent=money(0);return;}
+  const total=orderCart.reduce((s,i)=>s+i.qty*i.rate,0);
+  $("orderCart").innerHTML=`<div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>বাদ</th></tr></thead><tbody>
+    ${orderCart.map((i,n)=>`<tr><td>${safe(i.name)} (${safe(i.code)})</td><td>${i.qty} ${safe(i.unit)}</td>
+    <td>${money(i.rate)}</td><td>${money(i.qty*i.rate)}</td><td><button type="button" class="btn red" data-action="remove-cart" data-index="${n}">X</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+  $("orderTotal").textContent=money(total);
 }
-
-function saveDealer(){
-  const id = $("dealerEditId").value;
-  const name = $("dealerName").value.trim();
-
-  if(!name){
-    alert("ডিলারের নাম লিখুন।");
-    return;
-  }
-
-  const dealer = {
-    id: id || uid(),
-    name,
-    phone: $("dealerPhone").value.trim(),
-    address: $("dealerAddress").value.trim(),
-    note: $("dealerNote").value.trim()
-  };
-
-  if(id){
-    const index = db.dealers.findIndex(item=>item.id === id);
-    if(index >= 0) db.dealers[index] = dealer;
-  }else{
-    db.dealers.push(dealer);
-  }
-
-  if(saveDB()){
-    clearDealerForm();
-    refreshAll();
-    alert("ডিলারের তথ্য সংরক্ষণ হয়েছে।");
-  }
+function clearOrderForm() {
+  $("orderDealer").value=""; $("orderDate").value=today(); $("orderNumber").value="";
+  $("orderProduct").value=""; $("orderQty").value="1"; $("orderRate").value=""; $("orderNote").value="";
+  orderCart=[]; renderOrderCart();
 }
-
-function editDealer(id){
-  const dealer = db.dealers.find(item=>item.id === id);
-  if(!dealer) return;
-
-  $("dealerEditId").value = dealer.id;
-  $("dealerName").value = dealer.name;
-  $("dealerPhone").value = dealer.phone;
-  $("dealerAddress").value = dealer.address;
-  $("dealerNote").value = dealer.note;
-
-  showPage("dealers");
-  $("dealerName").focus();
+function saveOrder() {
+  const dealerId=$("orderDealer").value;
+  if(!dealerId)return alert("ডিলার নির্বাচন করুন।");
+  if(!orderCart.length)return alert("অর্ডারে অন্তত একটি পণ্য যোগ করুন।");
+  const total=orderCart.reduce((s,i)=>s+i.qty*i.rate,0);
+  const number=$("orderNumber").value.trim()||"JOMS-"+String(Date.now()).slice(-8);
+  if(db.orders.some(o=>o.number===number))return alert("এই অর্ডার নম্বর আগে ব্যবহার হয়েছে।");
+  const commission=Math.max(0,Math.min(100,Number(db.settings.commission)||0));
+  const commissionAmount=total*commission/100;
+  db.orders.push({id:uid(),number,dealerId,date:$("orderDate").value||today(),
+    items:orderCart.map(i=>({...i})),total,commission,commissionAmount,payable:total-commissionAmount,
+    note:$("orderNote").value.trim(),confirmed:true});
+  if(saveDB()){clearOrderForm();refreshAll();alert("অর্ডার সফলভাবে সংরক্ষণ হয়েছে।");}
 }
-
-function deleteDealer(id){
-  const hasOrder = db.orders.some(order=>order.dealerId === id);
-
-  if(hasOrder){
-    alert("এই ডিলারের নামে অর্ডার আছে। তাই ডিলার মুছে ফেলা যাবে না।");
-    return;
-  }
-
-  if(!confirm("ডিলার মুছে ফেলতে চান?")) return;
-
-  db.dealers = db.dealers.filter(item=>item.id !== id);
-
-  if(saveDB()) refreshAll();
+function renderOrders() {
+  $("orderList").innerHTML=db.orders.length?`<div class="table-wrap"><table><thead><tr>
+    <th>অর্ডার নম্বর</th><th>তারিখ</th><th>ডিলার</th><th>মোট</th><th>বিস্তারিত</th></tr></thead><tbody>
+    ${[...db.orders].reverse().map(o=>`<tr><td>${safe(o.number)}</td><td>${safe(o.date)}</td><td>${safe(dealerName(o.dealerId))}</td>
+    <td>${money(o.total)}</td><td><button type="button" class="btn" data-action="view-order" data-id="${safe(o.id)}">দেখুন</button></td></tr>`).join("")}
+    </tbody></table></div>`:'<div class="empty">কোনো অর্ডার নেই।</div>';
 }
-
-function renderDealers(){
-  const search = ($("dealerSearch")?.value || "").toLowerCase();
-
-  const dealers = db.dealers.filter(dealer=>
-    dealer.name.toLowerCase().includes(search) ||
-    dealer.phone.toLowerCase().includes(search)
-  );
-
-  if(!dealers.length){
-    $("dealerList").innerHTML = '<div class="empty">কোনো ডিলার নেই।</div>';
-    return;
-  }
-
-  $("dealerList").innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>নাম</th>
-          <th>মোবাইল</th>
-          <th>ঠিকানা</th>
-          <th>বকেয়া</th>
-          <th>কাজ</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${dealers.map(dealer=>`
-        <tr>
-          <td>${safe(dealer.name)}</td>
-          <td>${safe(dealer.phone)}</td>
-          <td>${safe(dealer.address)}</td>
-          <td>${money(dealerBalance(dealer.id))}</td>
-          <td>
-            <button type="button" class="btn" data-action="edit-dealer" data-id="${safe(dealer.id)}">Edit</button>
-            <button type="button" class="btn red" data-action="delete-dealer" data-id="${safe(dealer.id)}">Delete</button>
-          </td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>
-    </div>
-  `;
-}
-
-function dealerName(id){
-  const dealer = db.dealers.find(item=>item.id === id);
-  return dealer ? dealer.name : "অজানা ডিলার";
-}
-
-function updateDealerOptions(){
-  const options = db.dealers.map(dealer=>
-    `<option value="${safe(dealer.id)}">${safe(dealer.name)}</option>`
-  ).join("");
-
-  $("orderDealer").innerHTML =
-    '<option value="">ডিলার নির্বাচন করুন</option>' + options;
-
-  $("ledgerDealer").innerHTML =
-    '<option value="">ডিলার নির্বাচন করুন</option>' + options;
-}
-
-/* ORDER FUNCTIONS */
-
-function updateProductOptions(){
-  const products = db.products.filter(product=>product.status === "সক্রিয়");
-
-  $("orderProduct").innerHTML =
-    '<option value="">পণ্য নির্বাচন করুন</option>' +
-    products.map(product=>`
-      <option value="${safe(product.id)}">
-        ${safe(product.code)} — ${safe(product.name)}
-      </option>
-    `).join("");
-}
-
-function selectedProduct(){
-  return db.products.find(product=>product.id === $("orderProduct").value);
-}
-
-function addOrderItem(){
-  const product = selectedProduct();
-  const qty = Number($("orderQty").value);
-  const rate = Number($("orderRate").value);
-
-  if(!product){
-    alert("প্রথমে পণ্য নির্বাচন করুন।");
-    return;
-  }
-
-  if(!Number.isFinite(qty) || qty <= 0){
-    alert("সঠিক পরিমাণ লিখুন।");
-    return;
-  }
-
-  if(!Number.isFinite(rate) || rate < 0){
-    alert("সঠিক দর লিখুন।");
-    return;
-  }
-
-  const existing = orderCart.find(item=>item.productId === product.id);
-
-  if(existing){
-    existing.qty += qty;
-  }else{
-    orderCart.push({
-      productId: product.id,
-      code: product.code,
-      name: product.name,
-      size: product.size,
-      unit: product.unit,
-      qty,
-      rate
-    });
-  }
-
-  renderOrderCart();
-  $("orderQty").value = "1";
-}
-
-function removeOrderItem(index){
-  orderCart.splice(index,1);
-  renderOrderCart();
-}
-
-function renderOrderCart(){
-  if(!orderCart.length){
-    $("orderCart").innerHTML = '<div class="empty">এখনো কোনো পণ্য যোগ হয়নি।</div>';
-    $("orderTotal").textContent = money(0);
-    return;
-  }
-
-  const total = orderCart.reduce((sum,item)=>
-    sum + item.qty * item.rate,0
-  );
-
-  $("orderCart").innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>পণ্য</th>
-          <th>পরিমাণ</th>
-          <th>দর</th>
-          <th>মোট</th>
-          <th>বাদ</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${orderCart.map((item,index)=>`
-        <tr>
-          <td>${safe(item.name)} (${safe(item.code)})</td>
-          <td>${item.qty} ${safe(item.unit)}</td>
-          <td>${money(item.rate)}</td>
-          <td>${money(item.qty * item.rate)}</td>
-          <td>
-            <button type="button" class="btn red" data-action="remove-cart" data-index="${index}">X</button>
-          </td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>
-    </div>
-  `;
-
-  $("orderTotal").textContent = money(total);
-}
-
-function clearOrderForm(){
-  $("orderDealer").value = "";
-  $("orderDate").value = today();
-  $("orderNumber").value = "";
-  $("orderProduct").value = "";
-  $("orderQty").value = "1";
-  $("orderRate").value = "";
-  $("orderNote").value = "";
-  orderCart = [];
-  renderOrderCart();
-}
-
-function saveOrder(){
-  const dealerId = $("orderDealer").value;
-
-  if(!dealerId){
-    alert("ডিলার নির্বাচন করুন।");
-    return;
-  }
-
-  if(!orderCart.length){
-    alert("অর্ডারে অন্তত একটি পণ্য যোগ করুন।");
-    return;
-  }
-
-  const total = orderCart.reduce((sum,item)=>
-    sum + item.qty * item.rate,0
-  );
-
-  const number = $("orderNumber").value.trim() ||
-    "JOMS-" + String(Date.now()).slice(-8);
-
-  if(db.orders.some(order=>order.number === number)){
-    alert("এই অর্ডার নম্বর আগে ব্যবহার হয়েছে।");
-    return;
-  }
-
-  const order = {
-    id: uid(),
-    number,
-    dealerId,
-    date: $("orderDate").value || today(),
-    items: orderCart.map(item=>({...item})),
-    total,
-    note: $("orderNote").value.trim(),
-    commission: 0,
-    commissionAmount: 0,
-    payable: total,
-    confirmed: true
-  };
-
-  db.orders.push(order);
-
-  if(saveDB()){
-    clearOrderForm();
-    refreshAll();
-    alert("অর্ডার সফলভাবে সংরক্ষণ হয়েছে।");
-  }else{
-    db.orders.pop();
-  }
-}
-
-function renderOrders(){
-  if(!db.orders.length){
-    $("orderList").innerHTML = '<div class="empty">কোনো অর্ডার নেই।</div>';
-    return;
-  }
-
-  $("orderList").innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>অর্ডার নম্বর</th>
-          <th>তারিখ</th>
-          <th>ডিলার</th>
-          <th>মোট</th>
-          <th>বিস্তারিত</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${[...db.orders].reverse().map(order=>`
-        <tr>
-          <td>${safe(order.number)}</td>
-          <td>${safe(order.date)}</td>
-          <td>${safe(dealerName(order.dealerId))}</td>
-          <td>${money(order.total)}</td>
-          <td>
-            <button type="button" class="btn" data-action="view-order" data-id="${safe(order.id)}">দেখুন</button>
-          </td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>
-    </div>
-  `;
-}
-function dealerOrdersTotal(id){
-  return db.orders
-    .filter(o=>o.dealerId===id)
-    .reduce((s,o)=>s+Number(o.total||0),0);
-}
-
-function dealerPaymentsTotal(id){
-  return db.payments
-    .filter(p=>p.dealerId===id)
-    .reduce((s,p)=>s+Number(p.amount||0),0);
-}
-
-function dealerBalance(id){
-  return dealerOrdersTotal(id)-dealerPaymentsTotal(id);
-}
-
-function renderLedger(){
-  const el=$("ledgerList");
-  if(!el)return;
-
-  el.innerHTML=`
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ডিলার</th>
-          <th>মোট অর্ডার</th>
-          <th>জমা</th>
-          <th>বকেয়া</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${db.dealers.map(d=>`
-        <tr>
-          <td>${safe(d.name)}</td>
-          <td>${money(dealerOrdersTotal(d.id))}</td>
-          <td>${money(dealerPaymentsTotal(d.id))}</td>
-          <td>${money(dealerBalance(d.id))}</td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>
-    </div>
-  `;
-}
-
-function savePayment(){
-  const dealerId=$("paymentDealer")?.value;
-  const amount=Number($("paymentAmount")?.value||0);
-
-  if(!dealerId){
-    alert("ডিলার নির্বাচন করুন");
-    return;
-  }
-
-  if(amount<=0){
-    alert("সঠিক টাকার পরিমাণ লিখুন");
-    return;
-  }
-
-  db.payments.push({
-    id:uid(),
-    dealerId,
-    amount,
-    date:today(),
-    note:$("paymentNote")?.value||""
-  });
-
-  saveDB();
-  refreshAll();
-  alert("পেমেন্ট সফলভাবে সংরক্ষণ হয়েছে");
-}
-
-function renderReports(){
-  const el=$("reportList");
-  if(!el)return;
-
-  const total=db.orders.reduce((s,o)=>s+Number(o.total||0),0);
-  const paid=db.payments.reduce((s,p)=>s+Number(p.amount||0),0);
-
-  el.innerHTML=`
-    <div class="table-wrap">
-      <table>
-        <tr><th>রিপোর্ট</th><th>পরিমাণ</th></tr>
-        <tr><td>মোট অর্ডার</td><td>${db.orders.length}</td></tr>
-        <tr><td>মোট বিক্রয়</td><td>${money(total)}</td></tr>
-        <tr><td>মোট জমা</td><td>${money(paid)}</td></tr>
-        <tr><td>মোট বকেয়া</td><td>${money(total-paid)}</td></tr>
-        <tr><td>মোট ডিলার</td><td>${db.dealers.length}</td></tr>
-        <tr><td>মোট পণ্য</td><td>${db.products.length}</td></tr>
-      </table>
-    </div>
-  `;
-}
-
-function saveSettings(){
-  db.settings={
-    ...db.settings,
-    company:$("companyName")?.value||db.settings.company,
-    address:$("companyAddress")?.value||db.settings.address,
-    signer:$("signerName")?.value||"",
-    commission:Number($("commissionRate")?.value||0)
-  };
-
-  saveDB();
-  alert("সেটিংস সংরক্ষণ হয়েছে");
-  refreshAll();
-}
-
-function viewOrder(id){
-  const order=db.orders.find(o=>o.id===id);
-  if(!order)return;
-
-  const items=(order.items||[]).map(item=>`
-    <tr>
-      <td>${safe(item.name)}</td>
-      <td>${safe(item.qty)}</td>
-      <td>${money(item.price)}</td>
-      <td>${money(item.amount)}</td>
-    </tr>
-  `).join("");
-
-  const el=$("orderDetails");
-  if(!el)return;
-
-  el.innerHTML=`
-    <h2>${safe(db.settings.company)}</h2>
-    <p>${safe(db.settings.address)}</p>
-    <h3>অর্ডার বিবরণ</h3>
-    <p>অর্ডার নম্বর: ${safe(order.number)}</p>
-    <p>তারিখ: ${safe(order.date)}</p>
-    <p>ডিলার: ${safe(dealerName(order.dealerId))}</p>
-    <table>
-      <thead>
-        <tr>
-          <th>পণ্য</th>
-          <th>পরিমাণ</th>
-          <th>দর</th>
-          <th>টাকা</th>
-        </tr>
-      </thead>
-      <tbody>${items}</tbody>
-    </table>
-    <h3>সর্বমোট: ${money(order.total)}</h3>
-  `;
-
+function viewOrder(id) {
+  const o=db.orders.find(x=>x.id===id); if(!o)return;
+  currentOrderId=id;
+  const rows=(o.items||[]).map(i=>`<tr><td>${safe(i.code)} — ${safe(i.name)}</td><td>${i.qty} ${safe(i.unit)}</td>
+    <td>${money(i.rate ?? i.price ?? 0)}</td><td>${money(i.qty*(i.rate ?? i.price ?? 0))}</td></tr>`).join("");
+  $("orderDetailsContent").innerHTML=`<h2>${safe(db.settings.company)}</h2><p>${safe(db.settings.address)}</p>
+    <h3>অর্ডার / ইনভয়েস</h3><p>অর্ডার নম্বর: ${safe(o.number)}</p><p>তারিখ: ${safe(o.date)}</p>
+    <p>ডিলার: ${safe(dealerName(o.dealerId))}</p><div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th></tr></thead>
+    <tbody>${rows}</tbody></table></div><h3>সর্বমোট: ${money(o.total)}</h3>
+    <p>কমিশন (${Number(o.commission||0)}%): ${money(o.commissionAmount||0)}</p>
+    <h3>পরিশোধযোগ্য: ${money(o.payable ?? o.total)}</h3><p>স্বাক্ষর: ${safe(db.settings.signer)}</p>`;
   showPage("orderDetails");
 }
 
-function backupDB(){
-  const blob=new Blob(
-    [JSON.stringify(db,null,2)],
-    {type:"application/json"}
-  );
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="JOMS-Backup-"+today()+".json";
-  a.click();
-
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+/* Ledger, reports, settings */
+function renderLedger() {
+  const id=$("ledgerDealer").value;
+  if(!id){$("ledgerSummary").textContent="ডিলার নির্বাচন করুন।";$("ledgerDetails").innerHTML="";return;}
+  $("ledgerSummary").innerHTML=`ডিলার: <b>${safe(dealerName(id))}</b> | মোট অর্ডার: ${money(dealerOrdersTotal(id))} | জমা: ${money(dealerPaymentsTotal(id))} | বকেয়া: <b>${money(dealerBalance(id))}</b>`;
+  const payments=db.payments.filter(p=>p.dealerId===id);
+  $("ledgerDetails").innerHTML=payments.length?`<h3>পেমেন্টের তালিকা</h3><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>টাকা</th><th>বিবরণ</th></tr></thead><tbody>
+    ${payments.map(p=>`<tr><td>${safe(p.date)}</td><td>${money(p.amount)}</td><td>${safe(p.note)}</td></tr>`).join("")}</tbody></table></div>`:"এখনো কোনো পেমেন্ট নেই।";
+}
+function savePayment() {
+  const dealerId=$("ledgerDealer").value, amount=Number($("paymentAmount").value);
+  if(!dealerId)return alert("ডিলার নির্বাচন করুন।");
+  if(!Number.isFinite(amount)||amount<=0)return alert("সঠিক টাকার পরিমাণ লিখুন।");
+  db.payments.push({id:uid(),dealerId,amount,date:$("paymentDate").value||today(),note:$("paymentNote").value.trim()});
+  if(saveDB()){$("paymentAmount").value="";$("paymentNote").value="";refreshAll();$("ledgerDealer").value=dealerId;renderLedger();alert("পেমেন্ট সংরক্ষণ হয়েছে।");}
+}
+function renderReports() {
+  const total=db.orders.reduce((s,o)=>s+Number(o.payable??o.total??0),0);
+  const paid=db.payments.reduce((s,p)=>s+Number(p.amount||0),0);
+  $("reportSummary").innerHTML=`<div class="table-wrap"><table><tr><th>রিপোর্ট</th><th>পরিমাণ</th></tr>
+    <tr><td>মোট অর্ডার</td><td>${db.orders.length}</td></tr><tr><td>মোট বিক্রয়</td><td>${money(total)}</td></tr>
+    <tr><td>মোট জমা</td><td>${money(paid)}</td></tr><tr><td>মোট বকেয়া</td><td>${money(total-paid)}</td></tr>
+    <tr><td>মোট ডিলার</td><td>${db.dealers.length}</td></tr><tr><td>মোট পণ্য</td><td>${db.products.length}</td></tr></table></div>`;
+}
+function loadSettingsForm() {
+  $("settingCompany").value=db.settings.company||"";
+  $("settingAddress").value=db.settings.address||"";
+  $("settingSigner").value=db.settings.signer||"";
+  $("settingCommission").value=Number(db.settings.commission||0);
+  $("settingLanguage").value=db.settings.language||"bn";
+}
+function saveSettings() {
+  const commission=Number($("settingCommission").value);
+  if(!Number.isFinite(commission)||commission<0||commission>100)return alert("কমিশন ০ থেকে ১০০-এর মধ্যে লিখুন।");
+  db.settings={...db.settings,company:$("settingCompany").value.trim(),address:$("settingAddress").value.trim(),
+    signer:$("settingSigner").value.trim(),commission,language:$("settingLanguage").value};
+  if(saveDB()){refreshAll();alert("সেটিংস সংরক্ষণ হয়েছে।");}
 }
 
-function restoreDB(file){
+/* Backup and printing */
+function backupDB() {
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url;a.download="JOMS-Backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function restoreDB(file) {
   if(!file)return;
-
   const reader=new FileReader();
-
   reader.onload=()=>{
-    try{
+    try {
       const data=JSON.parse(reader.result);
-
-      if(!data.products||!data.dealers||
-         !data.orders||!data.payments){
+      if(!data||!Array.isArray(data.products)||!Array.isArray(data.dealers)||!Array.isArray(data.orders)||!Array.isArray(data.payments))
         throw new Error("Invalid backup");
-      }
-
-      if(!confirm("বর্তমান তথ্য পরিবর্তন করে ব্যাকআপ ফিরিয়ে আনবেন?")){
-        return;
-      }
-
-      db=data;
-      saveDB();
-      refreshAll();
-
-      alert("ব্যাকআপ সফলভাবে Restore হয়েছে");
-
-    }catch(e){
-      alert("ব্যাকআপ ফাইল সঠিক নয়");
-    }
+      if(!confirm("বর্তমান তথ্য পরিবর্তন করে ব্যাকআপ ফিরিয়ে আনবেন?"))return;
+      db={...db,...data,settings:{...db.settings,...(data.settings||{})}};
+      if(saveDB()){refreshAll();alert("ব্যাকআপ সফলভাবে Restore হয়েছে।");}
+    } catch(e){alert("ব্যাকআপ ফাইল সঠিক নয়।");}
   };
-
   reader.readAsText(file);
 }
-
-function printReport(){
-  const content=$("reportList");
-  if(!content){
-    alert("রিপোর্ট পাওয়া যায়নি");
-    return;
-  }
-
-  const html=`
-    <html>
-    <head>
-      <meta charset="UTF-8">
-      <title>JOMS Report</title>
-      <style>
-        body{font-family:sans-serif;padding:20px}
-        table{width:100%;border-collapse:collapse}
-        td,th{border:1px solid #999;padding:10px}
-      </style>
-    </head>
-    <body>
-      <h2>${safe(db.settings.company)}</h2>
-      ${content.innerHTML}
-    </body>
-    </html>
-  `;
-
-  const win=window.open("","_blank");
-
-  if(!win){
-    alert("প্রিন্ট উইন্ডো খোলা যায়নি");
-    return;
-  }
-
-  win.document.write(html);
-  win.document.close();
-  win.focus();
-  win.print();
+function printElement(title, html) {
+  const w=window.open("","_blank");
+  if(!w){alert("প্রিন্ট উইন্ডো খোলা যায়নি। Chrome-এর pop-up অনুমতি পরীক্ষা করুন।");return;}
+  w.document.open();
+  w.document.write(`<!doctype html><html><head><meta charset="UTF-8"><title>${safe(title)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px;color:#172b3a}table{width:100%;border-collapse:collapse}
+    td,th{border:1px solid #999;padding:8px;text-align:left}h2,h3{margin:10px 0}</style></head><body>${html}</body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),400);
 }
+function printReport() { printElement("JOMS Report",`<h2>${safe(db.settings.company)}</h2><p>${safe(db.settings.address)}</p>${$("reportSummary").innerHTML}`); }
+function printInvoice() { if(!currentOrderId)return alert("প্রথমে একটি অর্ডার খুলুন।"); printElement("JOMS Invoice",$("orderDetailsContent").innerHTML); }
 
-function connectEvents(){
-
-  document.addEventListener("click",function(e){
-
-    const btn=e.target.closest("[data-action]");
-    if(!btn)return;
-
-    const action=btn.dataset.action;
-    const id=btn.dataset.id;
-
-    switch(action){
-
-      case "view-order":
-        viewOrder(id);
-        break;
-
-      case "remove-cart":
-        removeOrderItem(id);
-        break;
-
-      case "save-order":
-        saveOrder();
-        break;
-
-      case "save-payment":
-        savePayment();
-        break;
-
-      case "save-settings":
-        saveSettings();
-        break;
-
-      case "backup":
-        backupDB();
-        break;
-
-      case "print-report":
-        printReport();
-        break;
-
-      case "refresh":
-        refreshAll();
-        break;
-
-      case "home":
-        showPage("dashboard");
-        break;
-
-    }
-
+/* All controls are wired here; delegated handlers also cover generated table buttons. */
+function connectEvents() {
+  $("mainNav").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-page]"); if(b)showPage(b.dataset.page);
   });
-
-  const restore=$("restoreFile");
-
-  if(restore){
-    restore.addEventListener("change",function(){
-      restoreDB(this.files[0]);
-      this.value="";
-    });
-  }
+  document.addEventListener("click",e=>{
+    const go=e.target.closest("[data-go]");
+    if(go){showPage(go.dataset.go);return;}
+    const b=e.target.closest("[data-action]");
+    if(!b)return;
+    const id=b.dataset.id;
+    switch(b.dataset.action){
+      case "edit-product": editProduct(id); break;
+      case "delete-product": deleteProduct(id); break;
+      case "edit-dealer": editDealer(id); break;
+      case "delete-dealer": deleteDealer(id); break;
+      case "remove-cart": removeOrderItem(b.dataset.index); break;
+      case "view-order": viewOrder(id); break;
+    }
+  });
+  $("saveProduct").addEventListener("click",saveProduct);
+  $("clearProduct").addEventListener("click",clearProductForm);
+  $("saveDealer").addEventListener("click",saveDealer);
+  $("clearDealer").addEventListener("click",clearDealerForm);
+  $("addOrderItem").addEventListener("click",addOrderItem);
+  $("saveOrder").addEventListener("click",saveOrder);
+  $("clearOrder").addEventListener("click",clearOrderForm);
+  $("savePayment").addEventListener("click",savePayment);
+  $("saveSettings").addEventListener("click",saveSettings);
+  $("exportData").addEventListener("click",backupDB);
+  $("restoreData").addEventListener("click",()=>restoreDB($("restoreFile").files[0]));
+  $("printReport").addEventListener("click",printReport);
+  $("printInvoice").addEventListener("click",printInvoice);
+  $("productSearch").addEventListener("input",renderProducts);
+  $("dealerSearch").addEventListener("input",renderDealers);
+  $("orderProduct").addEventListener("change",()=>{
+    const p=db.products.find(x=>x.id===$("orderProduct").value);
+    $("orderRate").value=p?Number(p.price||0):"";
+  });
+  $("ledgerDealer").addEventListener("change",renderLedger);
+  $("restoreFile").addEventListener("change",e=>{
+    const file=e.target.files && e.target.files[0]; if(file)restoreDB(file); e.target.value="";
+  });
 }
-
-function startJOMS(){
+function startJOMS() {
   loadDB();
   connectEvents();
+  $("orderDate").value=today();
+  $("paymentDate").value=today();
   refreshAll();
   showPage("dashboard");
 }
-
-if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",startJOMS);
-}else{
-  startJOMS();
-}
-
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startJOMS);
+else startJOMS();
 </script>
 </body>
 </html>
+
+  
+
+    
