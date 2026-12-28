@@ -40,15 +40,18 @@ th{background:#edf3f8}
 .tablewrap{overflow-x:auto}
 .small{font-size:12px;color:#64748b}
 .hidden{display:none!important}
-.line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(75px,1fr) minmax(85px,1fr) auto;gap:6px;margin:8px 0;align-items:center}
+.line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(70px,.7fr) minmax(85px,1fr) minmax(90px,1fr) auto;gap:6px;margin:8px 0;align-items:center}
 @media(max-width:480px){.line{grid-template-columns:1fr 1fr}.line select{grid-column:1/-1}.line button{grid-column:1/-1}}
 .invoice{background:white;padding:18px;border:1px solid #ddd}
 .invoice h2,.invoice p{text-align:center}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{
   body{background:white}
-  header,nav,main>.page:not(#invoice),.no-print{display:none!important}
-  #invoice{display:block!important}
+  header,nav,.no-print{display:none!important}
+  body.print-invoice main>.page:not(#invoice){display:none!important}
+  body.print-invoice #invoice{display:block!important}
+  body.print-report main>.page:not(#reports){display:none!important}
+  body.print-report #reports{display:block!important}
   #invoice .card{border:0}
 }
 </style>
@@ -72,6 +75,7 @@ th{background:#edf3f8}
 </nav>
 
 <main>
+<div id="jomsError" class="card hidden" style="border-color:#c0392b;color:#c0392b" role="alert"></div>
 
 <section id="home" class="page active">
   <div class="card">
@@ -101,6 +105,7 @@ th{background:#edf3f8}
       <option>পিস</option><option>লিটার</option><option>মিটার</option><option>কেজি</option><option>প্যাকেট</option>
     </select>
     <label>Price</label><input id="pPrice" type="number" min="0" placeholder="দাম">
+    <label>পণ্যের কমিশন (%)</label><input id="pCommission" type="number" min="0" max="100" step="0.01" value="0" placeholder="যেমন: ৫">
     <label>Status</label>
     <select id="pStatus"><option>সক্রিয়</option><option>নিষ্ক্রিয়</option></select>
     <button class="btn green" onclick="addProduct()">পণ্য সংরক্ষণ</button>
@@ -109,7 +114,7 @@ th{background:#edf3f8}
     <h3>পণ্যের তালিকা</h3>
     <input id="productSearch" placeholder="কোড বা নাম দিয়ে খুঁজুন" oninput="renderProducts()">
     <div class="tablewrap"><table>
-      <thead><tr><th>কোড</th><th>নাম</th><th>সাইজ</th><th>ইউনিট</th><th>দাম</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+      <thead><tr><th>কোড</th><th>নাম</th><th>সাইজ</th><th>ইউনিট</th><th>দাম</th><th>কমিশন (%)</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
       <tbody id="productRows"></tbody>
     </table></div>
   </div>
@@ -142,8 +147,8 @@ th{background:#edf3f8}
     <div id="orderLines"></div>
     <button class="btn gray" onclick="addLine()">+ পণ্য যোগ করুন</button>
     <label>মোট টাকা</label><input id="oTotal" readonly value="0">
-    <label>কমিশন (%)</label><input id="oCommission" type="number" min="0" max="100" value="0" oninput="calculateOrder()">
-    <label>কমিশনের টাকা</label><input id="oCommissionAmount" readonly value="0">
+    <label>কমিশন পদ্ধতি</label><input readonly value="প্রতিটি পণ্যের নির্ধারিত কমিশন অনুযায়ী স্বয়ংক্রিয় হিসাব">
+    <label>মোট কমিশনের টাকা</label><input id="oCommissionAmount" readonly value="0">
     <label>কমিশন বাদে চূড়ান্ত টাকা</label><input id="oFinal" readonly value="0">
     <label>জমা টাকা</label><input id="oPaid" type="number" min="0" value="0" oninput="calculateOrder()">
     <label>নোট</label><textarea id="oNote"></textarea>
@@ -184,7 +189,7 @@ th{background:#edf3f8}
     <p>মোট কমিশন: <b id="rCommission">৳0</b></p>
     <p>মোট জমা: <b id="rPaid">৳0</b></p>
     <p>মোট বকেয়া: <b id="rDue">৳0</b></p>
-    <button class="btn" onclick="window.print()">রিপোর্ট প্রিন্ট</button>
+    <button class="btn" onclick="printReport()">রিপোর্ট প্রিন্ট</button>
   </div>
 </section>
 
@@ -208,7 +213,7 @@ th{background:#edf3f8}
 
 <section id="invoice" class="page">
   <div class="card invoice" id="invoiceContent"></div>
-  <button class="btn no-print" onclick="window.print()">ইনভয়েস প্রিন্ট</button>
+  <button class="btn no-print" onclick="printInvoice()">ইনভয়েস প্রিন্ট</button>
   <button class="btn gray no-print" onclick="showPage('orders')">ফিরে যান</button>
 </section>
 
@@ -219,8 +224,16 @@ const KEY='joms_demo_v1';
 
 let db;
 try{
-  db=JSON.parse(localStorage.getItem(KEY))||{};
+  const stored=localStorage.getItem(KEY);
+  db=stored?JSON.parse(stored):{};
+  if(!db || typeof db!=='object' || Array.isArray(db)) db={};
 }catch(e){db={};}
+
+// কোনো JavaScript ত্রুটি হলে স্ক্রিনে দেখাবে, যাতে সমস্যা শনাক্ত করা যায়।
+window.addEventListener('error',function(event){
+  const box=document.getElementById('jomsError');
+  if(box){box.textContent='অ্যাপে একটি সমস্যা হয়েছে: '+(event.message||'অজানা ত্রুটি');box.classList.remove('hidden');}
+});
 
 db.products=Array.isArray(db.products)?db.products:[];
 db.dealers=Array.isArray(db.dealers)?db.dealers:[];
@@ -228,7 +241,8 @@ db.orders=Array.isArray(db.orders)?db.orders:[];
 db.payments=Array.isArray(db.payments)?db.payments:[];
 
 function save(){
-  localStorage.setItem(KEY,JSON.stringify(db));
+  try{localStorage.setItem(KEY,JSON.stringify(db));}
+  catch(e){alert('ডেটা সংরক্ষণ করা যায়নি। ফোনে স্টোরেজ খালি আছে কি না দেখুন।');return;}
   refresh();
 }
 
@@ -269,9 +283,11 @@ function addProduct(){
     id:Date.now().toString(),code,name,
     size:document.getElementById('pSize').value.trim(),
     unit:document.getElementById('pUnit').value,
-    price,status:document.getElementById('pStatus').value
+    price,commissionRate:Math.max(0,Math.min(100,Number(document.getElementById('pCommission').value)||0)),
+    status:document.getElementById('pStatus').value
   });
   ['pCode','pName','pSize','pPrice'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pCommission').value='0';
   save();alert('পণ্য সংরক্ষণ হয়েছে');
 }
 
@@ -286,7 +302,7 @@ function renderProducts(){
   document.getElementById('productRows').innerHTML=rows.map(p=>`
     <tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td>
     <td>${esc(p.size)}</td><td>${esc(p.unit)}</td>
-    <td>${money(p.price)}</td><td>${esc(p.status)}</td>
+    <td>${money(p.price)}</td><td>${Number(p.commissionRate)||0}%</td><td>${esc(p.status)}</td>
     <td><button class="btn red" onclick="deleteProduct('${p.id}')">মুছুন</button></td></tr>
   `).join('');
 }
@@ -305,7 +321,7 @@ function addDealer(){
 
 function dealerBalance(id){
   const sales=db.orders.filter(o=>o.dealerId===id).reduce((s,o)=>s+(Number(o.final)||0)-(Number(o.paid)||0),0);
-  const payments=db.payments.filter(p=>p.dealerId===id).reduce((s,p)=>s+p.amount,0);
+  const payments=db.payments.filter(p=>p.dealerId===id).reduce((s,p)=>s+(Number(p.amount)||0),0);
   return sales-payments;
 }
 
@@ -333,7 +349,9 @@ function fillDealerSelects(){
 }
 
 function newOrderNumber(){
-  return 'JOMS-'+String(db.orders.length+1).padStart(5,'0');
+  let max=0;
+  db.orders.forEach(o=>{const m=String(o.number||'').match(/^JOMS-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));});
+  return 'JOMS-'+String(max+1).padStart(5,'0');
 }
 
 function addLine(){
@@ -346,8 +364,9 @@ function addLine(){
         `<option value="${p.id}">${esc(p.code)} — ${esc(p.name)}</option>`
       ).join('')}
     </select>
-    <input class="qty" type="number" min="0" value="1" placeholder="পরিমাণ" oninput="calculateOrder()">
-    <input class="price" type="number" min="0" value="0" placeholder="দাম" oninput="calculateOrder()">
+    <input class="qty" type="number" min="0" step="any" value="1" placeholder="পরিমাণ" oninput="calculateOrder()">
+    <input class="price" type="number" min="0" step="any" value="0" placeholder="দাম" oninput="calculateOrder()">
+    <input class="lineCommission" type="text" readonly value="কমিশন: ৳0" aria-label="পণ্যের কমিশন">
     <button class="btn red" onclick="this.parentElement.remove();calculateOrder()">বাদ</button>
   `;
   document.getElementById('orderLines').appendChild(div);
@@ -362,20 +381,26 @@ function lineChanged(select){
 }
 
 function calculateOrder(){
-  let total=0;
+  let total=0,commission=0;
   document.querySelectorAll('.line').forEach(line=>{
-    const q=Number(line.querySelector('.qty').value)||0;
-    const p=Number(line.querySelector('.price').value)||0;
-    total+=q*p;
+    const q=Math.max(0,Number(line.querySelector('.qty').value)||0);
+    const price=Math.max(0,Number(line.querySelector('.price').value)||0);
+    const productId=line.querySelector('.lineProduct').value;
+    const product=db.products.find(x=>x.id===productId);
+    const rate=Math.max(0,Math.min(100,Number(product?.commissionRate)||0));
+    const lineTotal=q*price;
+    const lineCommission=lineTotal*rate/100;
+    total+=lineTotal;
+    commission+=lineCommission;
+    const commissionBox=line.querySelector('.lineCommission');
+    if(commissionBox)commissionBox.value=`${rate}% = ${money(lineCommission)}`;
   });
-  const rate=Math.max(0,Math.min(100,Number(document.getElementById('oCommission').value)||0));
-  const commission=total*rate/100;
   const final=total-commission;
   const paid=Math.max(0,Number(document.getElementById('oPaid').value)||0);
   document.getElementById('oTotal').value=total.toFixed(2);
   document.getElementById('oCommissionAmount').value=commission.toFixed(2);
   document.getElementById('oFinal').value=final.toFixed(2);
-  return {total,rate,commission,final,paid};
+  return {total,commission,final,paid};
 }
 
 function saveOrder(){
@@ -388,7 +413,9 @@ function saveOrder(){
     const price=Number(line.querySelector('.price').value)||0;
     if(productId&&qty>0){
       const p=db.products.find(x=>x.id===productId);
-      lines.push({productId,code:p.code,name:p.name,qty,price,total:qty*price,unit:p.unit});
+      const commissionRate=Math.max(0,Math.min(100,Number(p.commissionRate)||0));
+      const lineTotal=qty*price;
+      lines.push({productId,code:p.code,name:p.name,qty,price,total:lineTotal,unit:p.unit,commissionRate,commission:lineTotal*commissionRate/100});
     }
   });
   if(!lines.length){alert('অন্তত একটি পণ্য নির্বাচন করুন');return;}
@@ -398,7 +425,7 @@ function saveOrder(){
     id:Date.now().toString(),
     number:newOrderNumber(),
     date:document.getElementById('oDate').value||today(),
-    dealerId,lines,total:c.total,rate:c.rate,
+    dealerId,lines,total:c.total,rate:null,
     commission:c.commission,final:c.final,
     paid:c.paid,note:document.getElementById('oNote').value.trim()
   };
@@ -407,7 +434,6 @@ function saveOrder(){
   alert('অর্ডার নিশ্চিত হয়েছে');
   viewInvoice(order.id);
   document.getElementById('orderLines').innerHTML='';
-  document.getElementById('oCommission').value=0;
   document.getElementById('oPaid').value=0;
   document.getElementById('oNote').value='';
   document.getElementById('oDate').value=today();
@@ -434,11 +460,11 @@ function viewInvoice(id){
     <h3 style="text-align:center">ORDER / INVOICE</h3>
     <p>অর্ডার নম্বর: ${esc(o.number)}<br>তারিখ: ${esc(o.date)}</p>
     <p>ডিলার: ${esc(d?.name||'')}<br>মোবাইল: ${esc(d?.phone||'')}</p>
-    <table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead>
+    <table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>কমিশন</th></tr></thead>
     <tbody>${o.lines.map(l=>`<tr><td>${esc(l.code)} — ${esc(l.name)}</td>
-    <td>${l.qty} ${esc(l.unit)}</td><td>${money(l.price)}</td><td>${money(l.total)}</td></tr>`).join('')}</tbody></table>
+    <td>${l.qty} ${esc(l.unit)}</td><td>${money(l.price)}</td><td>${money(l.total)}</td><td>${Number(l.commissionRate??o.rate??0)}% (${money(l.commission??(Number(l.total||0)*Number(o.rate||0)/100))})</td></tr>`).join('')}</tbody></table>
     <p>মোট: <b>${money(o.total)}</b></p>
-    <p>কমিশন (${o.rate}%): <b>${money(o.commission)}</b></p>
+    <p>পণ্যভিত্তিক মোট কমিশন: <b>${money(o.commission)}</b></p>
     <p>চূড়ান্ত পরিশোধযোগ্য: <b>${money(o.final)}</b></p>
     <p>জমা: <b>${money(o.paid)}</b></p>
     <p>বকেয়া: <b>${money(o.final-o.paid)}</b></p>
@@ -450,8 +476,10 @@ function viewInvoice(id){
 
 function addPayment(){
   const dealerId=document.getElementById('payDealer').value;
+  const dealerId=document.getElementById('payDealer').value;
   const amount=Number(document.getElementById('payAmount').value);
-  if(!dealerId||!amount||amount<=0){alert('ডিলার ও সঠিক টাকার পরিমাণ দিন');return;}
+  if(!dealerId||!Number.isFinite(amount)||amount<=0){alert('ডিলার ও সঠিক টাকার পরিমাণ দিন');return;}
+  if(dealerBalance(dealerId)<=0){alert('এই ডিলারের কোনো বকেয়া নেই');return;}
   if(amount>dealerBalance(dealerId)){
     alert('জমার টাকা বর্তমান বকেয়ার চেয়ে বেশি');return;
   }
@@ -492,6 +520,20 @@ function renderReports(){
   document.getElementById('rCommission').textContent=money(commission);
   document.getElementById('rPaid').textContent=money(paid);
   document.getElementById('rDue').textContent=money(due);
+}
+
+function printReport(){
+  document.body.classList.remove('print-invoice');
+  document.body.classList.add('print-report');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('print-report'),500);
+}
+
+function printInvoice(){
+  document.body.classList.remove('print-report');
+  document.body.classList.add('print-invoice');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('print-invoice'),500);
 }
 
 function backupData(){
